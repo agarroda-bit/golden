@@ -206,9 +206,9 @@ function ajustesHTML() {
 function engAjustes() {
   const a = $('#aTope'); if (!a) return;
   const caja = $('details.ajustes'); caja.ontoggle = () => { AJ = caja.open; };
-  a.onchange = () => { pon(K.tope, String(parseInt(a.value, 10) || 40)); pinta(); };
-  $('#aFirma').onchange = (e) => { pon(K.firma, e.target.value.trim()); pinta(); };
-  $$('[data-rep]').forEach((i) => { i.onchange = () => { const r = reparto(); r[i.dataset.rep] = parseInt(i.value, 10) || 0; pon(K.rep, JSON.stringify(r)); pinta(); }; });
+  a.onchange = () => { AJ = true; pon(K.tope, String(parseInt(a.value, 10) || 40)); pinta(); };
+  $('#aFirma').onchange = (e) => { AJ = true; pon(K.firma, e.target.value.trim()); pinta(); };
+  $$('[data-rep]').forEach((i) => { i.onchange = () => { AJ = true; const r = reparto(); r[i.dataset.rep] = parseInt(i.value, 10) || 0; pon(K.rep, JSON.stringify(r)); pinta(); }; });
 }
 function tarjeta(p, conMsg, bloqueado) {
   const e = est(p.tel);
