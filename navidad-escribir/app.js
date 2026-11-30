@@ -318,16 +318,18 @@ function pintaResumen() {
     html += '<div class="ganador">Aún no hay datos para saber qué grupo convierte mejor: hace falta que algún grupo tenga <b>10 escritos</b> y alguna compra marcada. ' +
       (ref ? '<span>De referencia, sin mensaje y con el histórico del CRM, el que más vuelve a comprar solo es el </span><b>grupo ' + ref + ' · ' + h(SEG[ref]) + '</b><span> (' + pct(T.todo[ref].compran, T.todo[ref].casos) + ' en 14 días).</span>' : '') + '</div>';
   }
-  html += '<div class="tabla-scroll"><table class="res"><tr><th>Grupo</th><th>En la lista</th><th>Escritos</th><th>Respondieron</th><th>Compraron</th><th>% compra</th><th>€ (CRM)</th><th>Bajas</th></tr>' +
-    [2, 1, 3, 4, 5].map((s) => { const f = fila[s]; return '<tr class="' + (s === mejor ? 'mejor' : '') + '"><td>' + s + ' · ' + h(SEG[s]) + '</td><td class="n">' + f.per.toLocaleString('es-ES') +
-      '</td><td class="n">' + f.c + '</td><td class="n">' + f.r + ' <small>(' + pct(f.r, f.c) + ')</small></td><td class="n">' + f.v + '</td><td class="n"><b>' + pct(f.v, f.c) + '</b></td><td class="n">' + (f.e ? eur(f.e) : '—') + '</td><td class="n">' + f.b + '</td></tr>'; }).join('') +
-    '</table></div><div class="letra">«Respondieron» incluye a los que compraron. «Compraron» = lo que marcas en amarillo + lo que el CRM ve después de escribirle (al rehacer la lista). Los euros salen solo del CRM.</div>';
+  html += '<table class="res"><tr><th>Grupo</th><th>Escritos</th><th>Resp.</th><th>Compran</th><th>% compra</th></tr>' +
+    [2, 1, 3, 4, 5].map((s) => { const f = fila[s]; return '<tr class="' + (s === mejor ? 'mejor' : '') + '"><td><b>' + s + '</b> · ' + h(SEG[s]) +
+      '<br><small>' + f.per.toLocaleString('es-ES') + ' en la lista' + (f.e ? ' · ' + eur(f.e) + ' (CRM)' : '') + (f.b ? ' · ' + f.b + ' bajas' : '') + '</small></td><td class="n">' + f.c +
+      '</td><td class="n">' + f.r + '</td><td class="n">' + f.v + '</td><td class="n"><b>' + pct(f.v, f.c) + '</b></td></tr>'; }).join('') +
+    '</table><div class="letra">«Resp.» = respondieron (incluye a los que compraron). «Compran» = lo que marcas en amarillo + lo que el CRM ve después de escribirle (al rehacer la lista). Los euros salen solo del CRM.</div>';
   html += '<h3 class="seg">Referencia: cuánto vuelve a comprar cada grupo sin mensaje</h3>' +
     '<div class="letra">Histórico del CRM: cada lunes desde marzo de 2025 se miró quién estaba en cada grupo y cuántos compraron en los 14 días siguientes, sin que nadie les escribiera. Sirve para comparar: lo que pase de aquí es lo que suma el mensaje.</div>' +
-    '<div class="tabla-scroll"><table class="res"><tr><th>Grupo</th><th>Todo el año</th><th>Navidad 2025 (17/11-29/12)</th><th>Ticket medio</th></tr>' +
+    '<table class="res"><tr><th>Grupo</th><th>Todo el año</th><th>Navidad 2025</th></tr>' +
     [2, 1, 3, 4, 5].map((s) => { const a = (T.todo || {})[s] || {}, b = (T.navidad || {})[s] || {};
-      return '<tr><td>' + s + ' · ' + h(SEG[s]) + '</td><td class="n">' + pct(a.compran, a.casos) + ' <small>(' + (a.compran || 0) + '/' + (a.casos || 0).toLocaleString('es-ES') + ')</small></td><td class="n">' +
-        (b.casos ? pct(b.compran, b.casos) + ' <small>(' + b.compran + '/' + b.casos.toLocaleString('es-ES') + ')</small>' : 'sin datos (Linktree empezó en 2026)') + '</td><td class="n">' + (a.ticket ? eur(a.ticket) : '—') + '</td></tr>'; }).join('') + '</table></div>';
+      return '<tr><td><b>' + s + '</b> · ' + h(SEG[s]) + (a.ticket ? '<br><small>ticket medio ' + eur(a.ticket) + '</small>' : '') + '</td><td class="n">' + pct(a.compran, a.casos) + '<br><small>' + (a.compran || 0) + ' de ' + (a.casos || 0).toLocaleString('es-ES') + '</small></td><td class="n">' +
+        (b.casos ? pct(b.compran, b.casos) + '<br><small>' + b.compran + ' de ' + b.casos.toLocaleString('es-ES') + '</small>' : '—<br><small>Linktree empezó en 2026</small>') + '</td></tr>'; }).join('') +
+    '</table><div class="letra">Navidad 2025 = lunes del 17/11 al 15/12 de 2025, compras hasta el 29/12. «De» cuenta persona y lunes: la misma persona sale una vez por cada lunes que estuvo en el grupo.</div>';
   const fc = D.fuera_clientes || {}, fl = D.fuera_leads || {};
   html += '<details class="fuera"><summary>Quién se ha quedado fuera y por qué</summary><p class="letra"><b>Clientes:</b></p><ul>' +
     Object.entries(fc).map(([k, v]) => '<li>' + h(k) + ': ' + v + '</li>').join('') + '</ul><p class="letra"><b>Interesados de Linktree:</b></p><ul>' +
