@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recuperador de entregas</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recuperador">
+<meta name="theme-color" content="#EFE6D6">
+<link rel="apple-touch-icon" href="../iconos/icono_app_180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../iconos/favicon_app.png">
+<style>
+/* Recuperador (30/11/2026): mesa de recogida de Correos — papel de albarán, tinta y sellos de color por estado.
+   Sin librerías ni fuentes externas. Cada texto con su color propio (regla 7 del vault). Los datos de clientes no se guardan en el aparato. */
+:root{
+  --papel:#F4EDE1; --hoja:#FFFDF8; --tinta:#1E1B16; --suave:#6F665A; --linea:#D9CDB8; --raya:#E9DFCD;
+  --rojo:#B3261E; --rojo-f:#F9DEDB; --ambar:#B45309; --ambar-f:#FDEBD3; --ciruela:#7E2E63; --ciruela-f:#F3DDEB; --verde:#2F6B3A; --verde-f:#DDEEDF;
+  --ok:#2F6B3A; --amarillo:#FFE27A; --sombra:0 1px 0 #E6DAC5, 0 8px 22px rgba(60,40,10,.08);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --papel:#17140F; --hoja:#211C15; --tinta:#F2EBDD; --suave:#B5A992; --linea:#3D3427; --raya:#2C251C;
+  --rojo:#FF8A80; --rojo-f:#3B1714; --ambar:#F6B05C; --ambar-f:#3A2611; --ciruela:#E59ACB; --ciruela-f:#35182B; --verde:#8FD19B; --verde-f:#16301B;
+  --ok:#8FD19B; --amarillo:#5C4A10; --sombra:0 1px 0 #2C251C, 0 8px 22px rgba(0,0,0,.35); } }
+:root[data-theme="dark"]{
+  --papel:#17140F; --hoja:#211C15; --tinta:#F2EBDD; --suave:#B5A992; --linea:#3D3427; --raya:#2C251C;
+  --rojo:#FF8A80; --rojo-f:#3B1714; --ambar:#F6B05C; --ambar-f:#3A2611; --ciruela:#E59ACB; --ciruela-f:#35182B; --verde:#8FD19B; --verde-f:#16301B;
+  --ok:#8FD19B; --amarillo:#5C4A10; --sombra:0 1px 0 #2C251C, 0 8px 22px rgba(0,0,0,.35); }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
+.envoltura{max-width:760px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit}
+/* cabecera: un albarán */
+.cab{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:2px dashed var(--linea);padding:12px 0 10px}
+.cab .envoltura{display:flex;align-items:center;gap:12px}
+.sello{flex:none;width:44px;height:44px;border:2.5px solid var(--rojo);border-radius:50%;display:grid;place-items:center;color:var(--rojo);font:900 10px/1 var(--mono);letter-spacing:.06em;transform:rotate(-12deg);text-align:center}
+.tit{flex:1;min-width:0}
+.tit h1{margin:0;font:700 21px/1.1 var(--serif);color:var(--tinta);letter-spacing:.01em}
+.tit p{margin:3px 0 0;font-size:12px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{appearance:none;border:1.5px solid var(--linea);background:var(--hoja);color:var(--tinta);border-radius:12px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+.ico.gira{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* recuento por estado */
+.recuento{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.cuenta{background:var(--hoja);border:1.5px solid var(--linea);border-radius:12px;padding:9px 8px 8px;text-align:center;box-shadow:var(--sombra);cursor:pointer;appearance:none}
+.cuenta b{display:block;font:800 24px/1 var(--mono)}
+.cuenta span{display:block;margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--suave)}
+.c-ESTACIONADO b{color:var(--rojo)} .c-OFICINA b{color:var(--ambar)} .c-REHUSADO b{color:var(--ciruela)} .c-1INTENTO b{color:var(--verde)}
+/* avisos */
+.aviso{margin:12px 0;padding:11px 13px;border-radius:12px;border:1.5px solid var(--rojo);background:var(--rojo-f);color:var(--rojo);font-size:13.5px;font-weight:600}
+.nota{margin:10px 0;color:var(--suave);font-size:12.5px}
+.nota b{color:var(--tinta)}
+/* bloque de cada estado */
+.bloque{margin-top:22px}
+.bloque h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:700 15px/1.2 var(--serif);color:var(--tinta)}
+.bloque h2 .tampon{font:900 11px/1 var(--mono);letter-spacing:.1em;padding:6px 8px;border:2px solid currentColor;border-radius:6px;transform:rotate(-2deg)}
+.bloque h2 small{font:500 12px var(--sans);color:var(--suave)}
+.t-ESTACIONADO{color:var(--rojo)} .t-OFICINA{color:var(--ambar)} .t-REHUSADO{color:var(--ciruela)} .t-1INTENTO{color:var(--verde)}
+/* ficha de un envío */
+.ficha{position:relative;display:grid;grid-template-columns:76px 1fr;background:var(--hoja);border:1.5px solid var(--linea);border-radius:14px;box-shadow:var(--sombra);margin-bottom:12px;overflow:hidden}
+.ficha.hecho{opacity:.72}
+.dias{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border-right:2px dashed var(--linea);text-align:center}
+.dias b{font:800 26px/1 var(--mono)}
+.dias span{margin-top:4px;font-size:10.5px;font-weight:700;color:var(--suave);letter-spacing:.04em}
+.f-ESTACIONADO .dias{background:var(--rojo-f)} .f-ESTACIONADO .dias b{color:var(--rojo)}
+.f-OFICINA .dias{background:var(--ambar-f)} .f-OFICINA .dias b{color:var(--ambar)}
+.f-REHUSADO .dias{background:var(--ciruela-f)} .f-REHUSADO .dias b{color:var(--ciruela)}
+.f-1INTENTO .dias{background:var(--verde-f)} .f-1INTENTO .dias b{color:var(--verde)}
+.cuerpo{padding:11px 12px 12px;min-width:0}
+.linea1{display:flex;align-items:baseline;gap:8px}
+.linea1 .orden{font:700 12px var(--mono);color:var(--suave)}
+.linea1 .nom{flex:1;min-width:0;font:700 16px/1.25 var(--serif);color:var(--tinta);overflow-wrap:anywhere}
+.linea1 .pre{font:800 15px var(--mono);color:var(--tinta);white-space:nowrap}
+.mod{margin:3px 0 0;font-size:13.5px;color:var(--tinta)}
+.datos{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--suave)}
+.datos code{font:600 12px var(--mono);color:var(--tinta);overflow-wrap:anywhere}
+.raro{color:var(--rojo);font-weight:700}
+.plazo{margin:6px 0 0;font-size:12px;color:var(--suave)}
+.plazo.urg{color:var(--rojo);font-weight:700}
+details{margin-top:9px;border-top:1px solid var(--raya);padding-top:8px}
+summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--tinta);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"✉︎ ";color:var(--suave)}
+.msg{white-space:pre-wrap;margin:8px 0 0;padding:10px 11px;background:var(--papel);border-radius:10px;border-left:3px solid var(--linea);font-size:13.5px;line-height:1.45;color:var(--tinta)}
+.botones{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.btn{appearance:none;border:1.5px solid var(--linea);background:var(--hoja);color:var(--tinta);border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.si{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}
+.btn.hecho{background:var(--verde-f);border-color:var(--ok);color:var(--ok)}
+.contactado{display:inline-block;margin:0 0 6px;transform:rotate(-3deg);font:900 10px/1 var(--mono);letter-spacing:.1em;color:var(--ok);border:2px solid var(--ok);border-radius:4px;padding:4px 7px}
+/* cifras: recuperados frente a fallidos */
+.cifras{margin-top:16px;background:var(--hoja);border:1.5px solid var(--linea);border-radius:14px;padding:13px 14px;box-shadow:var(--sombra)}
+.cifras h3{margin:0 0 10px;font:700 15px var(--serif);color:var(--tinta)}
+.barra{margin:9px 0 0}
+.barra .et{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--tinta)}
+.barra .et span{color:var(--suave)}
+.barra .pista{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:5px;background:var(--raya)}
+.barra .rec{background:var(--ok)} .barra .fal{background:var(--rojo)}
+.fuente{margin:6px 0 0;font-size:11px;color:var(--suave)}
+/* bloque para WhatsApp */
+.copiar{margin-top:22px;background:var(--hoja);border:1.5px dashed var(--linea);border-radius:14px;padding:13px 14px}
+.copiar h3{margin:0 0 8px;font:700 15px var(--serif);color:var(--tinta)}
+.copiar pre{margin:0;white-space:pre-wrap;font:12.5px/1.5 var(--mono);color:var(--tinta);max-height:260px;overflow:auto}
+.vacio{padding:40px 10px;text-align:center;color:var(--suave);font-size:14px}
+.tostada{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:var(--papel);padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.tostada.ver{opacity:1}
+@media (max-width:420px){ .recuento{gap:6px} .cuenta b{font-size:21px} .ficha{grid-template-columns:64px 1fr} .dias b{font-size:22px} }
+</style>
+</head>
+<body>
+<header class="cab"><div class="envoltura">
+  <div class="sello" aria-hidden="true">GO<br>REC</div>
+  <div class="tit"><h1>Recuperador de entregas</h1><p id="estado">Cargando…</p></div>
+  <button class="ico" id="b-recargar" title="Actualizar ahora" aria-label="Actualizar ahora">↻</button>
+</div></header>
+<main class="envoltura" id="main"><div class="vacio">Cargando…</div></main>
+<div class="tostada" id="tostada"></div>
+
+<script src="../comun/boveda.js"></script>
+<script>
+(function () {
+  'use strict';
+  // La app de Google (la misma de la APP y la Central). Entra con el PIN, como las demás páginas. Nada de datos de clientes se guarda en el aparato.
+  var BASE = 'https://script.google.com/macros/s/AKfycbwOLqVhaEyF0_Q8HulkLjmeTECJQIsxuA3yK0MDHE63S3H_031GVNy0ZHiSHKRiiBLj/exec';
+  var K_CLAVE = 'recuperador_clave';
+  var DEMO = /[?&]demo=1/.test(location.search);
+  var V = null, S = { d: null, cargando: false };
+  var ETIQ = { ESTACIONADO: 'ESTACIONADO', OFICINA: 'EN OFICINA', REHUSADO: 'REHUSADO', '1 INTENTO': '1 INTENTO' };
+  function $(id) { return document.getElementById(id); }
+  function h(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function cls(e) { return String(e || '').replace(/\s+/g, ''); }
+  function tostada(t) { var x = $('tostada'); x.textContent = t; x.classList.add('ver'); clearTimeout(tostada.t); tostada.t = setTimeout(function () { x.classList.remove('ver'); }, 1600); }
+  function copiar(t, que) {
+    var hecho = function () { tostada(que + ' copiado'); };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(hecho, function () { viejo(); });
+    viejo();
+    function viejo() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); hecho(); } catch (e) { tostada('No se pudo copiar'); } a.remove(); }
+  }
+  function clave() { return V ? (V.credencial ? V.credencial(K_CLAVE) : V.leer(K_CLAVE) || '') : ''; }
+  function conBoveda(fn) {
+    if (V || DEMO || !window.Boveda) return fn();
+    (Boveda.acceso ? Boveda.acceso({ titulo: 'Recuperador', propia: K_CLAVE }) : Boveda.abrir({ titulo: 'Recuperador' })).then(function (b) { if (b) V = b; fn(); });
+  }
+  function url(p) { var u = new URL(BASE); u.searchParams.set('v', 'recuperador'); u.searchParams.set('k', clave()); Object.keys(p).forEach(function (k) { u.searchParams.set(k, p[k]); }); return u.toString(); }
+  function pedir(p) {
+    if (DEMO) return Promise.resolve(p.f === 'contactado' ? { ok: true, valor: p.valor } : { ok: true, d: demo() });
+    return fetch(url(p), { method: 'GET', redirect: 'follow' }).then(function (r) { return r.text(); }).then(function (t) {
+      try { return JSON.parse(t); } catch (e) { return { ok: false, error: /No autorizado/.test(t) ? 'No autorizado.' : 'La app de Google no responde bien ahora mismo.' }; }
+    });
+  }
+  function sinEntrar(t) { $('estado').textContent = t; $('main').innerHTML = '<div class="vacio" style="color:var(--rojo)">' + h(t) + '</div><div class="botones" style="justify-content:center"><button class="btn" id="b-otra">Volver a probar</button></div>'; $('b-otra').onclick = function () { location.reload(); }; }
+  function cargar(forzar) {
+    if (!clave() && !DEMO) { sinEntrar('Sin el PIN no se abre.'); return; }
+    S.cargando = true; $('b-recargar').classList.add('gira'); if (forzar) $('estado').textContent = 'Rehaciendo la cola con los datos de ahora (unos 30 s)…';
+    pedir(forzar ? { f: 'datos', forzar: '1' } : { f: 'datos' }).then(function (r) {
+      S.cargando = false; $('b-recargar').classList.remove('gira');
+      if (!r.ok && /No autorizado/.test(r.error) && /^tk_/.test(clave()) && window.Boveda) { Boveda.olvidarToken(V).then(function () { sinEntrar('La sesión del PIN ha caducado. Vuelve a entrar con tu PIN.'); }); return; }
+      if (!r.ok) { $('estado').textContent = r.error; if (!S.d) sinEntrar(r.error); return; }
+      S.d = r.d; pintar();
+    }).catch(function () { S.cargando = false; $('b-recargar').classList.remove('gira'); $('estado').textContent = 'Sin conexión' + (S.d ? ': datos de las ' + S.d.generado.slice(11) : ''); if (!S.d) sinEntrar('Sin conexión.'); });
+  }
+
+  // ---------- pintar
+  function barra(et, rec, fal, extra) {
+    var n = rec + fal, p = n ? Math.round(1000 * rec / n) / 10 : null;
+    return '<div class="barra"><div class="et"><b>' + h(et) + '</b><span>' + (n ? rec + ' recuperados · ' + fal + ' fallidos · ' + String(p).replace('.', ',') + ' %' : 'SIN DATOS') + '</span></div>' +
+      (n ? '<div class="pista" role="img" aria-label="' + rec + ' recuperados y ' + fal + ' fallidos"><div class="rec" style="width:' + (100 * rec / n) + '%"></div><div class="fal" style="width:' + (100 * fal / n) + '%"></div></div>' : '') +
+      (extra ? '<p class="fuente">' + h(extra) + '</p>' : '') + '</div>';
+  }
+  function pintarCifras(C) {
+    if (!C) return '';
+    var o = '<section class="cifras"><h3>Recuperados frente a fallidos</h3>';
+    if (C.rescate) o += barra('Desde que corre el rescate (24/10)', C.rescate.recuperados, C.rescate.fallidos, C.rescate.eurS + ' salvados · ' + C.rescate.eurP + ' perdidos (precio + ida y vuelta) · pestaña RESCATES, ' + C.rescate.cuando);
+    else o += barra('Desde que corre el rescate', 0, 0);
+    if (C.historico) {
+      var T = C.historico.tipos, nom = { ESTACIONADO: 'Pasaron por estacionado', OFICINA: 'Pasaron por oficina', AUSENTE: 'Tuvieron 1 intento fallido' };
+      ['ESTACIONADO', 'OFICINA', 'AUSENTE'].forEach(function (k) { if (T[k]) o += barra(nom[k], T[k].recuperados, T[k].fallidos); });
+      o += '<p class="fuente">Envíos del ' + h(C.historico.desde.split('-').reverse().join('/')) + ' al ' + h(C.historico.hasta.split('-').reverse().join('/')) + ', con el localizador de Correos; medido el ' + h(C.historico.cuando) + '.</p>';
+    }
+    if (C.crm) o += barra('Todos los envíos (CRM)', C.crm.entregados, C.crm.fallidos, 'Enviados del ' + C.crm.desde.split('-').reverse().join('/') + ' al ' + C.crm.hasta.split('-').reverse().join('/') + ' y ya terminados: entregados frente a FALLIDO' + (C.crm.vivos ? ' · ' + C.crm.vivos + ' siguen vivos' : ''));
+    return o + '</section>';
+  }
+  function grande(x) {
+    if (x.e === 'REHUSADO') return '<b>↩</b><span>VUELVE</span>';
+    if (x.d == null) return '<b>?</b><span>SIN DATOS</span>';
+    if (x.e === 'ESTACIONADO') { var hh = Math.round(x.d * 24); return hh <= 0 ? '<b>!</b><span>VENCIDO</span>' : '<b>' + hh + '</b><span>HORAS</span>'; }
+    var n = Math.max(0, Math.round(x.d)); return '<b>' + (x.e === '1 INTENTO' ? '≈' : '') + n + '</b><span>' + (n === 1 ? 'DÍA' : 'DÍAS') + '</span>';
+  }
+  function ficha(x) {
+    var urg = (x.e === 'ESTACIONADO') || (x.e === 'OFICINA' && x.d != null && x.d <= 2);
+    var raro = /^TELÉFONO RARO/.test(x.tel);
+    return '<article class="ficha f-' + cls(x.e) + (x.c ? ' hecho' : '') + '" data-seg="' + h(x.seg) + '">' +
+      '<div class="dias">' + grande(x) + '</div><div class="cuerpo">' +
+      (x.c ? '<div class="contactado">✓ CONTACTADO</div>' : '') +
+      '<div class="linea1"><span class="orden">#' + x.o + '</span><span class="nom">' + h(x.n) + '</span><span class="pre">' + h(x.pt) + '</span></div>' +
+      '<p class="mod">' + h(x.m) + '</p>' +
+      '<div class="datos"><span>fila <code>' + x.f + '</code></span><span><code>' + h(x.seg) + '</code></span><span class="' + (raro ? 'raro' : '') + '">' + h(x.tel) + '</span></div>' +
+      '<p class="plazo' + (urg ? ' urg' : '') + '">' + h(x.dt) + (x.lim ? ' · ' + h(x.lim) : '') + '</p>' +
+      (x.c ? '<p class="plazo" style="color:var(--ok);font-weight:700">¿Ya contactado?: ' + h(x.c) + '</p>' : '') +
+      '<details><summary>Mensaje para el cliente</summary><div class="msg">' + h(x.msg) + '</div></details>' +
+      '<div class="botones">' +
+        '<button class="btn" data-a="msg">Copiar mensaje</button>' +
+        (raro ? '' : '<button class="btn" data-a="tel">Copiar teléfono</button>') +
+        '<button class="btn" data-a="seg">Copiar seguimiento</button>' +
+        '<button class="btn ' + (x.c ? 'hecho' : 'si') + '" data-a="contactado">' + (x.c ? '✓ Contactado (quitar)' : 'Marcar contactado') + '</button>' +
+      '</div></div></article>';
+  }
+  function pintar() {
+    var d = S.d; if (!d) return;
+    var edad = Math.round((Date.now() - d.generadoMs) / 60000);
+    $('estado').textContent = 'Cola de las ' + d.generado.slice(11) + ' del ' + d.generado.slice(0, 5) + (edad > 240 ? ' · hace ' + Math.round(edad / 60) + ' h' : '') + ' · ' + d.casos.length + ' envíos';
+    var por = {}; d.grupos.forEach(function (g) { por[g.k] = d.casos.filter(function (x) { return x.e === g.k; }); });
+    var o = '';
+    if (d.error) o += '<div class="aviso">' + h(d.error) + '</div>';
+    if (d.firmaNota && /ERROR/.test(d.firmaNota)) o += '<div class="aviso">' + h(d.firmaNota) + '</div>';
+    o += '<div class="recuento">' + d.grupos.map(function (g) { return '<button class="cuenta c-' + cls(g.k) + '" data-ir="' + cls(g.k) + '"><b>' + por[g.k].length + '</b><span>' + ETIQ[g.k] + '</span></button>'; }).join('') + '</div>';
+    o += '<p class="nota">Ordenado por urgencia: estacionados, oficina, rehusados y, al final, 1 intento (no urgente). Dentro de cada bloque, menos días primero. Firma de los mensajes: <b>' + h(d.firma) + '</b> (se cambia en la casilla B2 de la pestaña RECUPERADOR).</p>';
+    d.grupos.forEach(function (g) {
+      var xs = por[g.k]; if (!xs.length) return;
+      o += '<section class="bloque" id="b-' + cls(g.k) + '"><h2><span class="tampon t-' + cls(g.k) + '">' + ETIQ[g.k] + '</span><small>' + h(g.t.replace(/^[^(]*/, '')) + ' · ' + xs.length + '</small></h2>' + xs.map(ficha).join('') + '</section>';
+    });
+    if (!d.casos.length) o += '<div class="vacio">Hoy no hay ningún envío que recuperar.</div>';
+    o += pintarCifras(d.cifras);
+    o += '<section class="copiar"><h3>Para copiar y pegar en WhatsApp</h3><pre id="bloque">' + h(d.bloque) + '</pre><div class="botones"><button class="btn si" id="b-bloque">Copiar todo</button></div></section>';
+    o += '<p class="nota">Esta página solo prepara la cola: no manda nada a ningún cliente. Foto del localizador: ' + h(d.foto) + '.' + (DEMO ? ' <b>DEMO: datos inventados.</b>' : '') + '</p>';
+    $('main').innerHTML = o;
+    $('b-bloque').onclick = function () { copiar(d.bloque, 'Bloque'); };
+  }
+  $('main').addEventListener('click', function (ev) {
+    var ir = ev.target.closest('[data-ir]'); if (ir) { var b = $('b-' + ir.getAttribute('data-ir')); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    var bt = ev.target.closest('[data-a]'); if (!bt) return;
+    var art = bt.closest('[data-seg]'), seg = art.getAttribute('data-seg'), x = S.d.casos.filter(function (c) { return c.seg === seg; })[0]; if (!x) return;
+    var a = bt.getAttribute('data-a');
+    if (a === 'msg') return copiar(x.msg, 'Mensaje');
+    if (a === 'tel') return copiar(x.t9 ? '+34' + x.t9 : x.tel, 'Teléfono');
+    if (a === 'seg') return copiar(x.seg, 'Seguimiento');
+    if (a === 'contactado') {
+      var ahora = new Date(), valor = x.c ? '' : 'SÍ ' + ('0' + ahora.getDate()).slice(-2) + '/' + ('0' + (ahora.getMonth() + 1)).slice(-2) + ' ' + ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
+      bt.disabled = true; bt.textContent = 'Guardando…';
+      pedir({ f: 'contactado', seg: seg, valor: valor }).then(function (r) {
+        if (!r.ok) { tostada(r.error || 'No se pudo guardar'); bt.disabled = false; pintar(); return; }
+        x.c = r.valor || ''; tostada(x.c ? 'Apuntado en RECUPERADOR' : 'Quitado'); pintar();
+      }).catch(function () { tostada('Sin conexión: no se ha guardado'); pintar(); });
+    }
+  });
+  $('b-recargar').onclick = function () { if (!S.cargando) cargar(true); };
+  conBoveda(function () { cargar(false); });
+
+  // ---------- demo (?demo=1): datos INVENTADOS, para probar la página sin la app de Google
+  function demo() {
+    var n = new Date(), g = ('0' + n.getDate()).slice(-2) + '/' + ('0' + (n.getMonth() + 1)).slice(-2) + '/' + n.getFullYear() + ' ' + ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
+    var F = 'Atención al cliente de GOLDEN OCLOCK';
+    var c = [
+      { o: 1, f: 3901, seg: 'PK0000000000000000000001A', n: 'Ana Prueba Inventada', tel: '+34 600 000 001', t9: '600000001', m: 'modelo de prueba azul', p: 160, pt: '160,00 €', e: 'ESTACIONADO', d: 0.9, dt: '0 días (22 h)', lim: '01/12 a las 09:00 · 48 h para modificar la entrega', msg: 'Hola Ana, te escribimos de GOLDEN OCLOCK. Correos tiene parado tu modelo de prueba azul porque le falta algún dato de la dirección 📍 ¿Nos escribes la dirección completa (calle, número, piso, puerta, código postal y población)? La corregimos hoy mismo para que te llegue cuanto antes. El importe es 160 €.\n' + F, c: '' },
+      { o: 2, f: 3902, seg: 'PK0000000000000000000002B', n: 'Luis Demo Ficticio', tel: '+34 600 000 002', t9: '600000002', m: 'modelo de prueba verde', p: 190, pt: '190,00 €', e: 'OFICINA', d: 0, dt: 'último día (hasta las 20:00)', lim: 'lunes 30/11/2026 (14 días desde el último intento)', msg: 'Hola Luis, te escribimos de GOLDEN OCLOCK. El plazo para recoger tu modelo de prueba verde en tu oficina de Correos termina hoy a las 20:00 ⏰ …\n' + F, c: 'SÍ 30/11 10:12' },
+      { o: 3, f: 3903, seg: 'PK0000000000000000000003C', n: 'Marta Ensayo Falsa', tel: 'TELÉFONO RARO: 93 000 00 00', t9: '', m: 'modelo de prueba negro', p: 130, pt: '130,00 €', e: 'OFICINA', d: 6, dt: '6 días', lim: 'domingo 06/12/2026', msg: 'Hola Marta, te escribimos de GOLDEN OCLOCK. Tu modelo de prueba negro ya te está esperando en tu oficina de Correos 📦 …\n' + F, c: '' },
+      { o: 4, f: 3890, seg: 'PK0000000000000000000004D', n: 'Rita Muestra Simulada', tel: '+34 600 000 004', t9: '600000004', m: 'modelo de prueba oro', p: 220, pt: '220,00 €', e: 'REHUSADO', d: null, dt: '— (ya vuelve)', lim: 'enviado el 24/11/2026 · ya vuelve', msg: 'Hola Rita, te escribimos de GOLDEN OCLOCK. Tu modelo de prueba oro no se pudo entregar y Correos nos lo está devolviendo 🙏 …\n' + F, c: '' },
+      { o: 5, f: 3905, seg: 'PK0000000000000000000005E', n: 'Pablo Maqueta Test', tel: '+34 600 000 005', t9: '600000005', m: 'modelo de prueba plata', p: 150, pt: '150,00 €', e: '1 INTENTO', d: 14.4, dt: '≈ 14 días (aprox.)', lim: '15/12 (aprox.)', msg: 'Hola Pablo, te escribimos de GOLDEN OCLOCK. El cartero ha pasado a entregarte tu modelo de prueba plata y no te ha encontrado en casa 🚪 …\n' + F, c: '' }
+    ];
+    return { v: 1, generado: g, generadoMs: Date.now(), foto: g, error: '', firma: F, firmaNota: '', grupos: [{ k: 'ESTACIONADO', t: 'ESTACIONADOS (48 h para corregir la dirección)' }, { k: 'OFICINA', t: 'EN OFICINA (14 días desde el último intento)' }, { k: 'REHUSADO', t: 'REHUSADOS RECIENTES (FALLIDO de los últimos 21 días)' }, { k: '1 INTENTO', t: '1 INTENTO (no urgente: queda otro intento)' }],
+      casos: c, bloque: 'RECUPERADOR · ' + g + ' · 5 envíos\n\n📍 ESTACIONADOS (1)\n1. +34 600 000 001 · modelo de prueba azul · 160,00 € · 0 días (22 h) · fila 3901\n\n📦 EN OFICINA (2)\n2. +34 600 000 002 · modelo de prueba verde · 190,00 € · último día · fila 3902\n3. TELÉFONO RARO · modelo de prueba negro · 130,00 € · 6 días · fila 3903',
+      cifras: { rescate: { recuperados: 30, fallidos: 15, eurS: '5.000,00 €', eurP: '2.000,00 €', cuando: g }, historico: { cuando: '30/11/2026', desde: '2026-08-01', hasta: '2026-11-15', tipos: { ESTACIONADO: { recuperados: 4, fallidos: 8 }, OFICINA: { recuperados: 80, fallidos: 40 }, AUSENTE: { recuperados: 100, fallidos: 40 } } }, crm: { desde: '2026-10-01', hasta: '2026-11-15', entregados: 110, fallidos: 20, vivos: 2 } } };
+  }
+})();
+</script>
+</body>
+</html>
