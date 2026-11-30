@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0E3B2E">
+<meta name="theme-color" content="#13224A">
 <title>Sorteo de Navidad · GOLDEN OCLOCK</title>
 <link rel="icon" href="escudo.svg" type="image/svg+xml">
-<!-- Página pública del sorteo de Navidad 2026 (Claude, 30/11/2026). Guarda las participaciones en la hoja «GOLDEN - Publicador de redes»,
+<!-- Diseño: noche azul marino, papel blanco, lazo granate y oro (distinto de «A quién escribir hoy», que es verde pino). Página pública del sorteo de Navidad 2026 (Claude, 30/11/2026). Guarda las participaciones en la hoja «GOLDEN - Publicador de redes»,
      pestaña SORTEO NAVIDAD, a través de la web del publicador (Navidad.gs). Lo que Rodri puede cambiar está en CONFIG, abajo.
      La foto del premio: un archivo premio.jpg en esta misma carpeta (si no está, sale el hueco). -->
 <style>
   :root {
-    --pino:#0E3B2E; --pino2:#14503F; --papel:#F7F1E5; --papel2:#EFE6D3; --tinta:#1D1A16; --gris:#6B645A;
-    --lazo:#B3261E; --lazo2:#8E1B15; --oro:#D9A441; --verde:#2E7D4F;
+    --pino:#13224A; --pino2:#22397A; --papel:#FBFAF7; --papel2:#EEF0F6; --tinta:#1D1A16; --gris:#6B645A;
+    --lazo:#8C1D40; --lazo2:#651430; --oro:#E2B455; --verde:#2E7D4F;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   html { -webkit-text-size-adjust:100%; }
@@ -23,7 +23,7 @@
            radial-gradient(circle at 12% 8%, rgba(217,164,65,.16) 0 2px, transparent 3px),
            radial-gradient(circle at 78% 18%, rgba(247,241,229,.10) 0 2px, transparent 3px),
            radial-gradient(circle at 40% 30%, rgba(247,241,229,.08) 0 1.5px, transparent 2.5px),
-           linear-gradient(180deg, #0B3226 0%, var(--pino) 40%, #0B3226 100%);
+           linear-gradient(180deg, #0A1430 0%, var(--pino) 40%, #0A1430 100%);
          background-size: 140px 140px, 190px 190px, 90px 90px, 100% 100%; }
   .envoltorio { max-width:460px; margin:0 auto; }
   header { text-align:center; color:var(--papel); }
@@ -40,7 +40,7 @@
   .paquete::after { content:""; position:absolute; top:2px; left:50%; width:44px; height:22px; margin-left:-22px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
                     background:radial-gradient(circle at 50% 55%, var(--lazo2) 0 5px, transparent 6px), radial-gradient(ellipse at 22% 50%, var(--lazo) 0 11px, transparent 12px), radial-gradient(ellipse at 78% 50%, var(--lazo) 0 11px, transparent 12px); }
   .paquete > * { position:relative; }
-  .foto { background:var(--papel2); border-radius:14px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px dashed #CDBF9F; }
+  .foto { background:var(--papel2); border-radius:14px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px dashed #C7CDDA; }
   .foto img { width:100%; height:100%; object-fit:cover; display:block; }
   .foto .hueco { text-align:center; color:var(--gris); font-size:13px; padding:20px; background:var(--papel2); border-radius:10px; }
   .foto .hueco b { display:block; color:var(--tinta); font-size:15px; margin-bottom:4px; }
@@ -56,7 +56,7 @@
 
   /* pasos */
   .pasos { margin-top:20px; background:var(--papel); }
-  .paso { display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-top:1px dashed #D6CBB2; background:var(--papel); }
+  .paso { display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-top:1px dashed #D5DAE5; background:var(--papel); }
   .num { flex:0 0 32px; height:32px; border-radius:50%; background:var(--lazo); color:#FFFFFF; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px; }
   .paso h3 { font-size:15.5px; color:var(--tinta); }
   .paso p { font-size:13.5px; color:var(--gris); }
@@ -66,19 +66,19 @@
 
   form { display:flex; flex-direction:column; gap:10px; margin-top:6px; width:100%; }
   label.campo { font-size:12.5px; font-weight:600; color:var(--tinta); display:flex; flex-direction:column; gap:4px; }
-  input[type=text], input[type=tel] { width:100%; background:#FFFFFF; color:var(--tinta); border:1.5px solid #CDBF9F; border-radius:10px; padding:12px; font-size:16px; font-family:inherit; }
-  input:focus { outline:none; border-color:var(--pino2); box-shadow:0 0 0 3px rgba(20,80,63,.15); }
+  input[type=text], input[type=tel] { width:100%; background:#FFFFFF; color:var(--tinta); border:1.5px solid #C7CDDA; border-radius:10px; padding:12px; font-size:16px; font-family:inherit; }
+  input:focus { outline:none; border-color:var(--pino2); box-shadow:0 0 0 3px rgba(34,57,122,.18); }
   .casilla { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--tinta); }
   .casilla input { width:20px; height:20px; margin-top:1px; accent-color:var(--pino2); flex:0 0 20px; }
   .casilla a { color:var(--pino2); }
   .trampa { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   button.enviar { margin-top:4px; background:var(--pino); color:#FFFFFF; border:none; border-radius:12px; padding:15px; font-size:16.5px; font-weight:700; letter-spacing:.3px; cursor:pointer; font-family:inherit; }
   button.enviar:disabled { opacity:.6; }
-  .error { display:none; background:#FDECEA; color:#8E1B15; border-radius:10px; padding:10px 12px; font-size:13.5px; }
+  .error { display:none; background:#FBEAF0; color:#651430; border-radius:10px; padding:10px 12px; font-size:13.5px; }
 
   /* resguardo */
   #resguardo { display:none; text-align:center; background:var(--papel); padding:6px 0 4px; }
-  .ticket { margin:6px auto 0; max-width:300px; border:2px dashed var(--lazo); border-radius:14px; padding:16px 12px; background:#FFFDF8; }
+  .ticket { margin:6px auto 0; max-width:300px; border:2px dashed var(--lazo); border-radius:14px; padding:16px 12px; background:#FFFFFF; }
   .ticket small { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gris); }
   .ticket .n { font-family:Georgia, serif; font-size:46px; font-weight:700; color:var(--lazo); line-height:1.1; }
   .ticket p { font-size:13.5px; color:var(--tinta); }
