@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E3B2E">
+<title>Sorteo de Navidad · GOLDEN OCLOCK</title>
+<link rel="icon" href="escudo.svg" type="image/svg+xml">
+<!-- Página pública del sorteo de Navidad 2026 (Claude, 30/11/2026). Guarda las participaciones en la hoja «GOLDEN - Publicador de redes»,
+     pestaña SORTEO NAVIDAD, a través de la web del publicador (Navidad.gs). Lo que Rodri puede cambiar está en CONFIG, abajo.
+     La foto del premio: un archivo premio.jpg en esta misma carpeta (si no está, sale el hueco). -->
+<style>
+  :root {
+    --pino:#0E3B2E; --pino2:#14503F; --papel:#F7F1E5; --papel2:#EFE6D3; --tinta:#1D1A16; --gris:#6B645A;
+    --lazo:#B3261E; --lazo2:#8E1B15; --oro:#D9A441; --verde:#2E7D4F;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { background:var(--pino); color:var(--papel); font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         line-height:1.5; min-height:100vh; padding:28px 16px calc(40px + env(safe-area-inset-bottom));
+         background-image:
+           radial-gradient(circle at 12% 8%, rgba(217,164,65,.16) 0 2px, transparent 3px),
+           radial-gradient(circle at 78% 18%, rgba(247,241,229,.10) 0 2px, transparent 3px),
+           radial-gradient(circle at 40% 30%, rgba(247,241,229,.08) 0 1.5px, transparent 2.5px),
+           linear-gradient(180deg, #0B3226 0%, var(--pino) 40%, #0B3226 100%);
+         background-size: 140px 140px, 190px 190px, 90px 90px, 100% 100%; }
+  .envoltorio { max-width:460px; margin:0 auto; }
+  header { text-align:center; color:var(--papel); }
+  header img { width:44px; height:auto; display:block; margin:0 auto 14px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+  .kicker { display:inline-block; font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--oro); border:1px solid rgba(217,164,65,.5); border-radius:99px; padding:4px 12px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-weight:700; font-size:clamp(32px, 9vw, 44px); line-height:1.05; margin:14px 0 10px; color:var(--papel); letter-spacing:-.5px; }
+  h1 em { font-style:italic; color:var(--oro); }
+  .sub { color:#D8D1C3; font-size:15.5px; max-width:360px; margin:0 auto; }
+
+  /* el paquete: tarjeta de papel con lazo rojo */
+  .paquete { position:relative; background:var(--papel); color:var(--tinta); border-radius:18px; margin:26px 0 0; padding:26px 18px 20px; box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
+  .paquete { padding-top:34px; }
+  .paquete::before { content:""; position:absolute; top:0; left:0; right:0; height:14px; background:linear-gradient(180deg, var(--lazo), var(--lazo2)); }
+  .paquete::after { content:""; position:absolute; top:2px; left:50%; width:44px; height:22px; margin-left:-22px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+                    background:radial-gradient(circle at 50% 55%, var(--lazo2) 0 5px, transparent 6px), radial-gradient(ellipse at 22% 50%, var(--lazo) 0 11px, transparent 12px), radial-gradient(ellipse at 78% 50%, var(--lazo) 0 11px, transparent 12px); }
+  .paquete > * { position:relative; }
+  .foto { background:var(--papel2); border-radius:14px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px dashed #CDBF9F; }
+  .foto img { width:100%; height:100%; object-fit:cover; display:block; }
+  .foto .hueco { text-align:center; color:var(--gris); font-size:13px; padding:20px; background:var(--papel2); border-radius:10px; }
+  .foto .hueco b { display:block; color:var(--tinta); font-size:15px; margin-bottom:4px; }
+  .premio { background:var(--papel); text-align:center; margin:14px -18px 0; padding:12px 18px 4px; }
+  .premio .que { font-family:Georgia, serif; font-size:21px; font-weight:700; color:var(--tinta); line-height:1.2; }
+  .premio .det { color:var(--gris); font-size:13.5px; margin-top:4px; }
+
+  .reloj-cuenta { display:flex; justify-content:center; gap:8px; margin:18px 0 4px; }
+  .reloj-cuenta div { background:var(--pino); color:var(--papel); border-radius:10px; min-width:62px; padding:8px 6px 6px; text-align:center; }
+  .reloj-cuenta b { display:block; font-family:Georgia, serif; font-size:24px; line-height:1; color:var(--oro); }
+  .reloj-cuenta span { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#CFC7B6; }
+  .estado { text-align:center; font-size:13px; color:var(--gris); background:var(--papel); padding:4px 10px; }
+
+  /* pasos */
+  .pasos { margin-top:20px; background:var(--papel); }
+  .paso { display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-top:1px dashed #D6CBB2; background:var(--papel); }
+  .num { flex:0 0 32px; height:32px; border-radius:50%; background:var(--lazo); color:#FFFFFF; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .paso h3 { font-size:15.5px; color:var(--tinta); }
+  .paso p { font-size:13.5px; color:var(--gris); }
+  .boton-red { display:inline-flex; align-items:center; gap:8px; margin-top:8px; background:var(--tinta); color:#FFFFFF; text-decoration:none; font-weight:600; font-size:14px; border-radius:10px; padding:9px 14px; }
+  .boton-red.ig { background:linear-gradient(90deg, #6D2BD9, #D62976 55%, #F58529); color:#FFFFFF; }
+  .boton-red.hecho::after { content:"✓"; color:#9BE7B8; }
+
+  form { display:flex; flex-direction:column; gap:10px; margin-top:6px; width:100%; }
+  label.campo { font-size:12.5px; font-weight:600; color:var(--tinta); display:flex; flex-direction:column; gap:4px; }
+  input[type=text], input[type=tel] { width:100%; background:#FFFFFF; color:var(--tinta); border:1.5px solid #CDBF9F; border-radius:10px; padding:12px; font-size:16px; font-family:inherit; }
+  input:focus { outline:none; border-color:var(--pino2); box-shadow:0 0 0 3px rgba(20,80,63,.15); }
+  .casilla { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--tinta); }
+  .casilla input { width:20px; height:20px; margin-top:1px; accent-color:var(--pino2); flex:0 0 20px; }
+  .casilla a { color:var(--pino2); }
+  .trampa { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  button.enviar { margin-top:4px; background:var(--pino); color:#FFFFFF; border:none; border-radius:12px; padding:15px; font-size:16.5px; font-weight:700; letter-spacing:.3px; cursor:pointer; font-family:inherit; }
+  button.enviar:disabled { opacity:.6; }
+  .error { display:none; background:#FDECEA; color:#8E1B15; border-radius:10px; padding:10px 12px; font-size:13.5px; }
+
+  /* resguardo */
+  #resguardo { display:none; text-align:center; background:var(--papel); padding:6px 0 4px; }
+  .ticket { margin:6px auto 0; max-width:300px; border:2px dashed var(--lazo); border-radius:14px; padding:16px 12px; background:#FFFDF8; }
+  .ticket small { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gris); }
+  .ticket .n { font-family:Georgia, serif; font-size:46px; font-weight:700; color:var(--lazo); line-height:1.1; }
+  .ticket p { font-size:13.5px; color:var(--tinta); }
+  .boton-wa { display:inline-block; margin-top:14px; background:#1F8F4E; color:#FFFFFF; text-decoration:none; font-weight:700; border-radius:12px; padding:13px 18px; font-size:15px; }
+  #resguardo h2 { font-family:Georgia, serif; color:var(--pino); font-size:24px; margin-bottom:6px; }
+  #resguardo .det { color:var(--gris); font-size:13.5px; }
+
+  .fechas { margin-top:18px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .fechas div { background:rgba(247,241,229,.08); border:1px solid rgba(247,241,229,.18); border-radius:12px; padding:10px 8px; text-align:center; }
+  .fechas b { display:block; color:var(--oro); font-family:Georgia, serif; font-size:17px; }
+  .fechas span { font-size:11.5px; color:#D8D1C3; }
+
+  details { margin-top:18px; background:rgba(247,241,229,.06); border:1px solid rgba(247,241,229,.16); border-radius:14px; padding:12px 14px; color:#E6DFD1; }
+  summary { cursor:pointer; font-weight:600; color:var(--papel); font-size:14.5px; }
+  details ol { margin:10px 0 0 18px; font-size:13px; color:#E6DFD1; }
+  details li { margin-bottom:7px; }
+  details b { color:var(--papel); }
+  footer { text-align:center; font-size:12px; color:#AFA796; margin-top:22px; }
+  footer b { color:#E6DFD1; }
+  @media (prefers-reduced-motion:no-preference) { .paquete { animation:sube .5s ease-out both; } @keyframes sube { from { transform:translateY(14px); opacity:0; } } }
+</style>
+</head>
+<body>
+<div class="envoltorio">
+  <header>
+    <img src="escudo.svg" alt="">
+    <span class="kicker">Sorteo de Navidad</span>
+    <h1>Tu regalo,<br><em>por nuestra cuenta</em></h1>
+    <p class="sub">Sigue nuestras dos cuentas, déjanos tu WhatsApp y entras en el sorteo. Gratis y sin comprar nada.</p>
+  </header>
+
+  <section class="paquete" aria-label="Premio y participación">
+    <div class="foto" id="foto">
+      <img src="premio.jpg" alt="El premio del sorteo" onerror="this.parentNode.innerHTML='&lt;div class=&quot;hueco&quot;&gt;&lt;b&gt;Foto del premio&lt;/b&gt;Muy pronto la verás aquí&lt;/div&gt;'">
+    </div>
+    <div class="premio">
+      <div class="que" id="premioQue">—</div>
+      <div class="det" id="premioDet">—</div>
+    </div>
+    <div class="reloj-cuenta" id="cuenta" aria-live="polite"></div>
+    <div class="estado" id="estado">Cargando…</div>
+
+    <div class="pasos" id="pasos">
+      <div class="paso">
+        <div class="num">1</div>
+        <div><h3>Síguenos en TikTok</h3><p>Nuestra cuenta: <b>@watchgolden</b></p>
+          <a class="boton-red" id="btnTT" href="https://www.tiktok.com/@watchgolden" target="_blank" rel="noopener">Abrir TikTok</a></div>
+      </div>
+      <div class="paso">
+        <div class="num">2</div>
+        <div><h3>Síguenos en Instagram</h3><p>Nuestra cuenta: <b>@relojes.spain.go</b></p>
+          <a class="boton-red ig" id="btnIG" href="https://www.instagram.com/relojes.spain.go/" target="_blank" rel="noopener">Abrir Instagram</a></div>
+      </div>
+      <div class="paso">
+        <div class="num">3</div>
+        <div style="flex:1">
+          <h3>Déjanos tu WhatsApp</h3>
+          <p>Si ganas, te escribimos ahí.</p>
+          <form id="form" novalidate>
+            <label class="campo">Tu nombre<input type="text" id="nombre" maxlength="60" autocomplete="given-name" required></label>
+            <label class="campo">Tu WhatsApp<input type="tel" id="telefono" maxlength="16" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" required></label>
+            <label class="campo">Tu usuario de TikTok<input type="text" id="tiktok" maxlength="40" autocapitalize="none" autocorrect="off" placeholder="@tuusuario" required></label>
+            <label class="campo">Tu usuario de Instagram<input type="text" id="instagram" maxlength="40" autocapitalize="none" autocorrect="off" placeholder="@tuusuario" required></label>
+            <div class="trampa" aria-hidden="true"><label>No rellenar<input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
+            <label class="casilla"><input type="checkbox" id="bases"> <span>Tengo 18 años o más, vivo en España y acepto las <a href="#bases" onclick="document.getElementById('bases-det').open=true">bases y la privacidad</a>.</span></label>
+            <label class="casilla"><input type="checkbox" id="ofertas"> <span>Quiero recibir ofertas por WhatsApp (opcional, te das de baja cuando quieras).</span></label>
+            <div class="error" id="error" role="alert"></div>
+            <button class="enviar" id="enviar" type="submit">Participar en el sorteo</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="resguardo">
+      <h2>¡Ya estás dentro!</h2>
+      <div class="ticket">
+        <small>Tu número</small>
+        <div class="n" id="numero">—</div>
+        <p id="resguardoTxt">Guárdalo: lo diremos en el directo.</p>
+      </div>
+      <a class="boton-wa" id="botonWa" href="#" target="_blank" rel="noopener">Guarda nuestro WhatsApp</a>
+      <p class="det" style="margin-top:10px">Así te llega el aviso si ganas. Sigue con las dos cuentas hasta el sorteo.</p>
+    </div>
+  </section>
+
+  <div class="fechas">
+    <div><b id="fFin">18 dic</b><span>último día para participar</span></div>
+    <div><b id="fDirecto">19 dic</b><span id="fDirectoTxt">sorteo en directo en TikTok</span></div>
+    <div><b id="fEnvio">21 dic</b><span>sale el premio: en casa antes de Nochebuena</span></div>
+  </div>
+
+  <details id="bases-det">
+    <summary id="bases">Bases del sorteo y privacidad</summary>
+    <ol id="basesLista"></ol>
+  </details>
+
+  <footer><b>GOLDEN OCLOCK</b> · L'Hospitalet de Llobregat (Barcelona)<br>WhatsApp 632 504 906</footer>
+</div>
+
+<script>
+/* ===== CONFIG: lo único que hace falta tocar ===== */
+var CONFIG = {
+  premio: 'Un reloj con su caja de regalo',          // qué se lleva el ganador (sin marcas de otras casas)
+  premioDetalle: 'Envío gratis a casa · lo eliges con nosotros por WhatsApp',
+  valor: '',                                         // valor en € del premio (opcional; si supera 300 €, avisar: lleva retención)
+  organizador: 'GOLDEN OCLOCK',
+  nif: '',                                           // NIF o DNI del organizador (Rodri). Si está vacío, no sale.
+  domicilio: "L'Hospitalet de Llobregat (Barcelona)",
+  fin: '2026-12-18T23:59:00+01:00',
+  directo: '2026-12-19T21:00:00+01:00',
+  envio: '2026-12-21',
+  tiktok: '@watchgolden', instagram: '@relojes.spain.go',
+  whatsapp: '34632504906',
+  web: 'https://script.google.com/macros/s/AKfycbzSRpEt6UzchxvzQJblmny_--cMo2mIS1J1b6HJs2lvIAlfj1M91pv2BzUiKDDIWfepMQ/exec'
+};
+/* ================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function dia(iso) { var d = new Date(iso); return d.getDate() + ' ' + MESES[d.getMonth()]; }
+function texto(id, t) { $(id).textContent = t; }
+
+texto('premioQue', CONFIG.premio);
+texto('premioDet', CONFIG.premioDetalle + (CONFIG.valor ? ' · valor ' + CONFIG.valor + ' €' : ''));
+texto('fFin', dia(CONFIG.fin)); texto('fDirecto', dia(CONFIG.directo)); texto('fEnvio', dia(CONFIG.envio + 'T12:00:00+01:00'));
+texto('fDirectoTxt', 'sorteo en directo en TikTok a las ' + new Date(CONFIG.directo).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
+
+var BASES = [
+  '<b>Quién organiza:</b> ' + CONFIG.organizador + (CONFIG.nif ? ', NIF ' + CONFIG.nif : '') + ', ' + CONFIG.domicilio + '. Contacto: WhatsApp 632 504 906.',
+  '<b>Fechas:</b> del 1 al ' + dia(CONFIG.fin) + ' de 2026, hasta las 23:59 (hora peninsular). El sorteo se hace en directo en TikTok (' + CONFIG.tiktok + ') el ' + dia(CONFIG.directo) + ' a las 21:00.',
+  '<b>Quién puede participar:</b> personas de 18 años o más que vivan en España. Una participación por número de WhatsApp. Participar es gratis y no hay que comprar nada.',
+  '<b>Cómo se participa:</b> seguir ' + CONFIG.tiktok + ' en TikTok y ' + CONFIG.instagram + ' en Instagram, y rellenar este formulario con datos reales.',
+  '<b>Premio:</b> ' + CONFIG.premio + (CONFIG.valor ? ' (valor ' + CONFIG.valor + ' €)' : '') + ', con envío gratis a una dirección de España. Si el ganador vive en la península, sale el ' + dia(CONFIG.envio + 'T12:00:00+01:00') + ' para llegar antes de Nochebuena; a Baleares, Canarias, Ceuta y Melilla puede tardar más. No se cambia por dinero.',
+  '<b>Cómo se elige:</b> al azar entre las participaciones que cumplan las bases. Antes se comprueba que el ganador sigue las dos cuentas. Se elige también un suplente.',
+  '<b>Aviso al ganador:</b> le escribimos por WhatsApp desde el 632 504 906. Si no contesta en 48 horas o no cumple las bases, el premio pasa al suplente. Publicaremos el nombre y el usuario del ganador en nuestras redes.',
+  '<b>Tus datos:</b> los trata ' + CONFIG.organizador + ' solo para gestionar el sorteo y avisar al ganador (y, si marcas la casilla, para mandarte ofertas por WhatsApp). Se guardan en una hoja privada hasta el 31 de enero de 2027; si aceptaste ofertas, hasta que pidas la baja. No se ceden a nadie. Puedes pedir verlos, corregirlos o borrarlos escribiendo al WhatsApp 632 504 906, y reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
+  '<b>TikTok e Instagram</b> no patrocinan, avalan ni administran este sorteo, ni tienen relación con él.',
+  'Participar supone aceptar estas bases. Si se detecta trampa (cuentas falsas, varios números de la misma persona), esa participación queda fuera.'
+];
+$('basesLista').innerHTML = BASES.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+
+/* cuenta atrás */
+var estadoServidor = null;
+function pintarCuenta() {
+  var falta = new Date(CONFIG.fin) - new Date();
+  if (falta <= 0) { $('cuenta').innerHTML = ''; return; }
+  var d = Math.floor(falta / 864e5), h = Math.floor(falta % 864e5 / 36e5), m = Math.floor(falta % 36e5 / 6e4);
+  $('cuenta').innerHTML = [[d, 'días'], [h, 'horas'], [m, 'min']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+}
+pintarCuenta(); setInterval(pintarCuenta, 30000);
+function pintarEstado() {
+  var e = estadoServidor, ahora = new Date();
+  if (e && e.antes) { texto('estado', 'Se abre el 1 de diciembre a las 00:00'); return; }
+  if ((e && e.ok && !e.abierto) || ahora > new Date(CONFIG.fin)) {
+    texto('estado', 'Participación cerrada. Sorteo en directo el ' + dia(CONFIG.directo) + ' a las 21:00.');
+    $('pasos').style.display = 'none'; return;
+  }
+  texto('estado', e && e.total > 0 ? 'Ya participan ' + e.total + ' personas' : 'Participación abierta');
+}
+fetch(CONFIG.web + '?v=sorteo').then(function (r) { return r.json(); }).then(function (e) { estadoServidor = e; pintarEstado(); }).catch(function () { pintarEstado(); });
+
+/* botones de redes: marcan que ya las abriste */
+['btnTT', 'btnIG'].forEach(function (id) { $(id).addEventListener('click', function () { this.classList.add('hecho'); }); });
+
+/* de dónde viene: ?d=tiktok | instagram | whatsapp | … */
+var desde = (location.search.match(/[?&]d=([a-z0-9_-]{1,20})/i) || [])[1] || 'web';
+
+function error(t) { var e = $('error'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+function soloUsuario(u) { return String(u || '').trim().replace(/^https?:\/\/(www\.)?(tiktok|instagram)\.com\/@?/i, '').replace(/^@/, '').replace(/[\/?#].*$/, ''); }
+$('form').addEventListener('submit', function (ev) {
+  ev.preventDefault(); error('');
+  var d = {
+    accion: 'sorteo', nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(),
+    tiktok: soloUsuario($('tiktok').value), instagram: soloUsuario($('instagram').value),
+    bases: $('bases').checked, ofertas: $('ofertas').checked, web: $('web').value, desde: desde
+  };
+  var tel = d.telefono.replace(/\D/g, '').replace(/^(0034|34)(?=\d{9}$)/, '');
+  if (d.nombre.length < 2) return error('Escribe tu nombre.');
+  if (!/^[67]\d{8}$/.test(tel)) return error('El WhatsApp tiene que ser un móvil español de 9 cifras.');
+  if (!/^[A-Za-z0-9._]{2,30}$/.test(d.tiktok)) return error('Escribe tu usuario de TikTok.');
+  if (!/^[A-Za-z0-9._]{2,30}$/.test(d.instagram)) return error('Escribe tu usuario de Instagram.');
+  if (!d.bases) return error('Marca la casilla de las bases para participar.');
+  var b = $('enviar'); b.disabled = true; b.textContent = 'Un segundo…';
+  fetch(CONFIG.web, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { error(r.error || 'No se ha podido guardar. Prueba otra vez.'); b.disabled = false; b.textContent = 'Participar en el sorteo'; return; }
+      var n = String(r.numero || '').padStart(4, '0');
+      texto('numero', n);
+      texto('resguardoTxt', r.ya ? 'Este WhatsApp ya estaba dentro: es tu número de siempre.' : 'Guárdalo: lo diremos en el directo.');
+      $('botonWa').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent('Hola, participo en el sorteo de Navidad con el número ' + n + ' 🎁');
+      $('pasos').style.display = 'none'; $('resguardo').style.display = 'block';
+      $('resguardo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })
+    .catch(function () { error('No hay conexión ahora mismo. Prueba otra vez en un momento.'); b.disabled = false; b.textContent = 'Participar en el sorteo'; });
+});
+</script>
+</body>
+</html>
