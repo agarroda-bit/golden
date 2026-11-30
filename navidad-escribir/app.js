@@ -216,8 +216,9 @@ function tarjeta(p, conMsg, bloqueado) {
   let que;
   if (p.lista && p.lista.length) {
     const u = p.lista[0];
-    que = '<b>Compró:</b> ' + h(u.m) + ' · ' + eur(u.e) + ' · ' + dma(u.f) +
-      (p.lista.length > 1 ? '<span class="hist">Antes: ' + p.lista.slice(1).map((x) => h(x.m) + ' (' + dm(x.f) + ', ' + eur(x.e) + ')').join(' · ') + '</span>' : '') +
+    const pre = (e) => e ? eur(e) : 'sin precio en el CRM';
+    que = '<b>Compró:</b> ' + h(u.m) + ' · ' + pre(u.e) + ' · ' + dma(u.f) +
+      (p.lista.length > 1 ? '<span class="hist">Antes: ' + p.lista.slice(1).map((x) => h(x.m) + ' (' + dm(x.f) + ', ' + pre(x.e) + ')').join(' · ') + '</span>' : '') +
       '<span class="hist">' + p.compras + ' compra' + (p.compras > 1 ? 's' : '') + ' · ' + eur(p.gastado) + ' en total</span>';
   } else que = '<b>Pidió:</b> ' + h(p.pidio) + ' · ' + dma(p.alta_ult || p.alta);
   const chips = ['<span class="chip">' + h(p.motivo) + '</span>'];
