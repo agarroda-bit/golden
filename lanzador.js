@@ -13,6 +13,10 @@
   function escribirLS(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } }
   // El enlace con la clave va en la bóveda (abierta con el PIN); el modo de apertura puede quedarse en claro.
   var B = null, SECRETO = 'enlace_' + C.id;
+  // 01/12/2026 (Rodri: «quítale el PIN a la APP»): la APP se abre SIN PIN. El enlace con la clave larga se guarda
+  // en este móvil (como antes del 26/10). Basta entrar una vez (con el PIN o pegando la clave) y ya no lo vuelve a pedir.
+  // Para volver atrás: quitar todo lo que use SIN_PIN / K_DIRECTO (o poner SIN_PIN = false).
+  var SIN_PIN = C.id === 'app', K_DIRECTO = 'lz_' + C.id + '_directo';
   function leer(k) { if (k === K_ENLACE) return B ? (B.leer(SECRETO) || '') : ''; return leerLS(k); }
   function escribir(k, v) { if (k === K_ENLACE) { if (!B) return false; B.guardar(SECRETO, v || null); return true; } return escribirLS(k, v); }
 
@@ -104,7 +108,7 @@
     $('splash').style.display = 'none';
     var m = $('marco'); if (m) m.parentNode.removeChild(m);
     var a = $('ajustes'); a.style.display = 'block';
-    var enlace = leer(K_ENLACE);
+    var enlace = (SIN_PIN && leerLS(K_DIRECTO)) || leer(K_ENLACE);
 
     $('aviso-instalar').style.display = (esIOS && !instalada) ? 'block' : 'none';
     $('estado-guardado').innerHTML = enlace
@@ -140,6 +144,7 @@
     $('btn-guardar').onclick = function () {
       var r = comprobar();
       if (!r) { if (!$('campo').value.trim()) msg('Pega primero el enlace.', 'no'); return; }
+      if (SIN_PIN) { escribirLS(K_DIRECTO, r.url); a.style.display = 'none'; if (location.hash) history.replaceState(null, '', location.pathname); arrancar(r.url); return; }
       conBoveda().then(function () {
         if (!B || !escribir(K_ENLACE, r.url)) { msg('Sin el PIN no se guarda la clave en este móvil.', 'no'); return; }
         a.style.display = 'none';
@@ -151,10 +156,10 @@
     $('btn-abrir').onclick = function () {
       a.style.display = 'none';
       if (location.hash) history.replaceState(null, '', location.pathname);
-      arrancar(leer(K_ENLACE));
+      arrancar((SIN_PIN && leerLS(K_DIRECTO)) || leer(K_ENLACE));
     };
     $('btn-borrar').style.display = enlace ? 'inline-block' : 'none';
-    $('btn-borrar').onclick = function () { escribir(K_ENLACE, ''); ajustes(); msg('Enlace borrado de este móvil.', 'ok'); };
+    $('btn-borrar').onclick = function () { escribirLS(K_DIRECTO, ''); escribir(K_ENLACE, ''); ajustes(); msg('Enlace borrado de este móvil.', 'ok'); };
   }
 
   // Entra con el PIN (27/10/2026: Boveda.acceso; en un aparato nuevo el PIN lo comprueba la app y no se pega nada).
@@ -181,13 +186,30 @@
     $('splash-ajustes').onclick = function (ev) { ev.preventDefault(); ajustes(); };
   }
   document.addEventListener('DOMContentLoaded', function () {
+    var directo = SIN_PIN ? leerLS(K_DIRECTO) : '';
+    if (directo) { if (location.hash === '#ajustes') ajustes(); else arrancar(directo); return; }
+    if (SIN_PIN && !window.__conPin) {
+      // Sin enlace guardado: se pega la clave una vez (DB_CLAVE) o se entra UNA vez con el PIN; luego, nunca más.
+      ajustes();
+      var det = document.querySelector('details.emergencia'); if (det) det.open = true;
+      if (!$('btn-con-pin')) {
+        var bp = el('button', { id: 'btn-con-pin', type: 'button', 'class': 'secundario' }, 'Entrar una vez con el PIN');
+        bp.onclick = function () { window.__conPin = true; $('ajustes').style.display = 'none'; entrarConPin(); };
+        $('ajustes').insertBefore(bp, $('ajustes').children[1]);
+      }
+      return;
+    }
+    entrarConPin();
+  });
+  function entrarConPin() {
     conBoveda().then(function () {
       if (!B) { sinEntrar('Sin el PIN no se abre.'); return; }
       var enlace = leer(K_ENLACE);
       // 27/10: sin enlace propio se usa la clave común de la bóveda (la de la APP, guardada desde cualquier página). Antes (19/10): solo VENDER con la de la APP.
       if (!enlace && B.credencial) { var cred = B.credencial(SECRETO); if (cred) enlace = montar(cred); }   // 27/10: clave común o token del PIN
       if (enlace && enlace.indexOf('k=tk_') < 0) { var r = validar(enlace); if (r.ok && r.url !== enlace) { enlace = r.url; if (leer(K_ENLACE)) escribir(K_ENLACE, enlace); } }
+      if (SIN_PIN && enlace && enlace.indexOf('k=tk_') < 0) escribirLS(K_DIRECTO, enlace);   // clave larga: la próxima vez sin PIN
       if (location.hash === '#ajustes') ajustes(); else if (enlace) arrancar(enlace); else sinEntrar('La app no ha dado acceso. Vuelve a probar con tu PIN.');
     });
-  });
+  }
 })();
