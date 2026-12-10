@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feliz Navidad · GOLDEN OCLOCK</title><meta name="theme-color" content="#050403">
+<style>
+@font-face{font-family:Cin;src:url(../../fonts/Cinzel.ttf)}@font-face{font-family:Lora;src:url(../../fonts/Lora.ttf)}
+*{box-sizing:border-box;margin:0}
+body{background:#050403;color:#f6eedb;font-family:Lora,Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#dial{height:520vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.amb{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(212,165,58,.16),transparent 55%)}
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.watch{position:relative;width:min(88vw,420px,62svh);aspect-ratio:1;margin-top:-6vh}
+.watch svg{width:100%;height:100%;overflow:visible}
+.under{position:relative;z-index:2;text-align:center;padding:0 24px;height:120px;margin-top:3vh;width:100%}
+.under .t{position:absolute;left:0;right:0;top:0;padding:0 24px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.under .t.on{opacity:1;transform:none}
+.under h1{font-weight:500;font-size:clamp(30px,8.5vw,46px);line-height:1.08}
+.under p{font-size:16px;color:#d9ccaf;line-height:1.45;margin-top:8px}
+.hint{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font:500 11px system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#8f8268;transition:opacity .4s}
+.hint i{display:block;width:1px;height:26px;margin:8px auto 0;background:linear-gradient(#d4a53a,transparent);animation:dr 1.6s infinite}
+@keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{padding:70px 22px;max-width:560px;margin:0 auto;text-align:center;position:relative}
+.h2{font-weight:500;font-size:clamp(30px,8vw,46px);line-height:1.06;margin:12px 0 10px}
+.lead{color:#cfc2a6;font-size:17px;line-height:1.55}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+.mapwrap{margin:18px -10px 0}
+.kmrow{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:6px}
+.kmrow b{font-size:54px;font-weight:500;font-variant-numeric:tabular-nums}
+.kmrow span{font:600 12px system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#bfa977}
+footer{padding:44px 22px calc(36px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid #1f1a10;color:#8f8268;font-size:14px}
+footer .ph{font-size:34px;color:#f7dd9a;display:block;margin:10px 0 4px;text-decoration:none}
+#demo{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:4px;background:rgba(20,17,10,.85);border:1px solid #3a3220;border-radius:30px;padding:4px;font:600 12px system-ui,sans-serif}
+#demo[hidden]{display:none}#demo a{border-radius:20px;padding:7px 12px;color:#bfa977;text-decoration:none}#demo a.on{background:#d4a53a;color:#1a1205}
+</style></head><body>
+<div id="demo" hidden></div>
+<div id="dial"><div class="stick">
+  <div class="amb"></div><canvas id="fw"></canvas>
+  <div class="watch"><svg id="w" viewBox="-250 -250 500 500"></svg></div>
+  <div class="under" id="under"></div>
+  <div class="hint" id="hint">Desliza para darle cuerda<i></i></div>
+</div></div>
+
+<section id="viaje">
+  <div class="caps rv">Hecho a mano, enviado con cariño</div>
+  <h2 class="h2 rv" id="vH"></h2>
+  <div class="mapwrap rv" id="mapw"></div>
+  <div class="kmrow rv" id="kmrow"><b class="gold" id="kmn">0</b><span>km hasta tu puerta</span></div>
+</section>
+
+<section id="regalo" style="padding-top:30px">
+  <div class="caps rv">Tu regalo de Navidad</div>
+  <h2 class="h2 gold rv" id="gH"></h2>
+  <p class="lead rv" id="gL"></p>
+  <div class="rv" id="vale"></div>
+  <div class="cta rv" id="cta"></div>
+</section>
+<section style="padding-top:20px"><div class="caps rv">Para que llegue a tiempo</div><div class="tl rv" id="tl"></div></section>
+<footer><div class="caps">GOLDEN OCLOCK</div><a class="ph" href="tel:+34632504906">632 504 906</a>Llamadas y WhatsApp · Pagas al recibirlo</footer>
+
+<script src="../../map.js"></script>
+<script src="../../common.js"></script>
+<script>
+let U=null;
+/* ====== esfera ====== */
+function dialSVG(u){
+  const am=MODE==='amigo';const name=(u&&u.n||'').toUpperCase();
+  let s=`<defs>
+   <radialGradient id="face" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#1d1a14"/><stop offset=".7" stop-color="#0c0b08"/><stop offset="1" stop-color="#050403"/></radialGradient>
+   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#d4a53a"/><stop offset=".6" stop-color="#8a6508"/><stop offset="1" stop-color="#f7dd9a"/></linearGradient>
+   <linearGradient id="gd2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dd9a"/><stop offset="1" stop-color="#a87b1c"/></linearGradient>
+   <linearGradient id="hand" x1="0" x2="1"><stop offset="0" stop-color="#a87b1c"/><stop offset=".5" stop-color="#fff1c4"/><stop offset=".51" stop-color="#c9962e"/><stop offset="1" stop-color="#8a6508"/></linearGradient>
+   <radialGradient id="shine" cx="30%" cy="20%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <clipPath id="fc"><circle r="196"/></clipPath>
+   <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".6"/></filter></defs>
+   <rect x="232" y="-20" width="22" height="40" rx="5" fill="url(#gd)"/>${Array.from({length:7},(_,i)=>`<line x1="236" x2="250" y1="${-15+i*5}" y2="${-15+i*5}" stroke="#5a4206" stroke-width="1.2"/>`).join('')}
+   <circle r="240" fill="url(#gd)"/><circle r="232" fill="#0a0907"/>
+   <g>${Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180;return i%5?`<circle cx="${218*Math.sin(a)}" cy="${-218*Math.cos(a)}" r="1.6" fill="#a87b1c"/>`:`<text x="${218*Math.sin(a)}" y="${-218*Math.cos(a)+4}" text-anchor="middle" font-family="Cin" font-size="13" fill="#d4a53a">${i?i:'▼'}</text>`}).join('')}</g>
+   <circle r="204" fill="url(#gd2)"/><circle r="198" fill="url(#face)"/>
+   <g clip-path="url(#fc)" opacity=".55">${Array.from({length:180},(_,i)=>`<line x1="0" y1="0" x2="${200*Math.sin(i*2*Math.PI/180)}" y2="${-200*Math.cos(i*2*Math.PI/180)}" stroke="${i%2?'#2b251a':'#14120d'}" stroke-width="3.4"/>`).join('')}</g>
+   <circle r="120" fill="none" stroke="#3a3220" stroke-width=".8"/>
+   <g>${Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?186:174;return `<line x1="${r1*Math.sin(a)}" y1="${-r1*Math.cos(a)}" x2="${192*Math.sin(a)}" y2="${-192*Math.cos(a)}" stroke="#d4a53a" stroke-width="${i%5?1:0}"/>`}).join('')}</g>
+   <g filter="url(#sh)">${Array.from({length:12},(_,i)=>{const a=i*30;return i===0?`<g><rect x="-11" y="-190" width="8" height="40" rx="2" fill="url(#gd)"/><rect x="3" y="-190" width="8" height="40" rx="2" fill="url(#gd)"/></g>`:`<rect x="-5" y="-190" width="10" height="${i%3?30:38}" rx="2" fill="url(#gd)" transform="rotate(${a})"/>`}).join('')}</g>
+   <image href="../../frames2/f_001.webp" x="-22" y="-132" width="44" height="52"/>
+   <text y="-60" text-anchor="middle" font-family="Cin" font-size="17" letter-spacing="5" fill="#f7dd9a">GOLDEN OCLOCK</text>
+   <text y="-40" text-anchor="middle" font-family="Lora" font-style="italic" font-size="12" fill="#bfa977">Navidad 2026</text>
+   <g transform="translate(0,78)"><text text-anchor="middle" font-family="Cin" font-size="${name.length>14?12:15}" letter-spacing="3" fill="#f7dd9a">${am?'UN REGALO PARA TI':'EDICIÓN '+name}</text>
+     <text y="18" text-anchor="middle" font-family="system-ui" font-size="10" letter-spacing="3" fill="#bfa977">${am?'DE PARTE DE '+name:'Nº '+(CODE||'').toUpperCase()}</text></g>
+   <g transform="translate(118,0)"><rect x="-22" y="-14" width="44" height="28" rx="3" fill="#f3ead3" stroke="url(#gd)" stroke-width="2.5"/><text id="dt" y="7" text-anchor="middle" font-family="Lora" font-size="19" font-weight="600" fill="#1a1205">10</text></g>
+   <g id="hh"><path d="M0 18 L-9 0 L0 -112 L9 0 Z" fill="url(#hand)" filter="url(#sh)"/></g>
+   <g id="mm"><path d="M0 22 L-7 0 L0 -172 L7 0 Z" fill="url(#hand)" filter="url(#sh)"/></g>
+   <g id="ss"><line y1="34" y2="-182" stroke="#c0392b" stroke-width="1.6"/><circle r="5" fill="#c0392b"/><circle cy="-150" r="4" fill="none" stroke="#c0392b" stroke-width="1.6"/></g>
+   <circle r="9" fill="url(#gd)"/><circle r="3" fill="#2a2000"/>
+   <circle r="198" fill="url(#shine)" pointer-events="none"/>`;
+  return s;
+}
+/* textos que aparecen mientras avanzan las agujas */
+function steps(u){
+  const am=MODE==='amigo',n=u&&u.n||'';const days=daysSince(u&&u.first);
+  if(am)return[[0,.22,`<h1 class="gold">${n||'Un amigo'}<br>te ha hecho un regalo</h1>`,'' ],[.26,.5,'<h1>20 € para tu<br>primer reloj</h1>','Y '+(n||'tu amigo')+' gana otros 20 € cuando lo estrenes.'],[.54,.86,'<h1>Cuando las agujas<br>marquen las 12…</h1>','sigue bajando'],[.9,1.01,'<h1 class="gold">¡Feliz Navidad!</h1>','Tu regalo te espera abajo.']];
+  return[[0,.2,`<h1 class="gold">${n||'Feliz Navidad'}</h1>`,'Esta esfera es solo tuya. Desliza y dale cuerda.'],
+    [.24,.46,`<h1><span class="gold">${fmt(days)}</span> días</h1>`,'desde que tu primer reloj empezó a marcar tus horas.'],
+    [.5,.72,`<h1><span class="gold">${u?u.w:0}</span> ${u&&u.w==1?'reloj':'relojes'}</h1>`,'contigo. Gracias por confiar en nosotros.'],
+    [.76,.9,'<h1>Cuando las agujas<br>marquen las 12…</h1>',''],
+    [.92,1.01,'<h1 class="gold">¡Feliz Navidad!</h1>','Tenemos un regalo para ti. Sigue bajando.']];
+}
+let ST=[],fired=false,cp=0;
+function prog(){const el=$('dial');const r=el.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(el.offsetHeight-innerHeight)))}
+function loop(){const p=prog();cp+=(p-cp)*.12;
+  const H=10+cp*2; /* de las 10:00 a las 12:00 */const hA=(H%12)*30,mA=(cp*2*360)%360;
+  const h=$('hh'),m=$('mm');if(h){h.setAttribute('transform',`rotate(${hA})`);m.setAttribute('transform',`rotate(${cp>.999?0:mA})`)}
+  const sec=$('ss');if(sec)sec.setAttribute('transform',`rotate(${(performance.now()/1000*6)%360})`);
+  [...$('under').children].forEach((t,i)=>t.classList.toggle('on',p>=ST[i][0]&&p<ST[i][1]));
+  $('hint').style.opacity=p>.03?0:1;
+  if(p>.9&&!fired){fired=true;fireworks()}
+  requestAnimationFrame(loop)}
+/* fuegos dorados a las 12 */
+function fireworks(){const c=$('fw'),x=c.getContext('2d'),r=Math.min(devicePixelRatio||1,2);c.width=c.clientWidth*r;c.height=c.clientHeight*r;const P=[];
+  if(navigator.vibrate)navigator.vibrate([20,40,20]);
+  const boom=(cx,cy,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(2+Math.random()*6)*r;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:Math.random()})}};
+  boom(c.width/2,c.height*.42,220);setTimeout(()=>boom(c.width*.25,c.height*.25,120),350);setTimeout(()=>boom(c.width*.75,c.height*.3,120),650);
+  (function f(){x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';let alive=0;
+    for(const p of P){if(p.l<=0)continue;alive++;p.vx*=.97;p.vy=p.vy*.97+.07*r;p.x+=p.vx;p.y+=p.vy;p.l-=.011;x.fillStyle=`rgba(${247},${190+p.c*60|0},${90+p.c*90|0},${p.l})`;x.fillRect(p.x,p.y,2.2*r,2.2*r)}
+    if(alive)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+
+function render(u){
+  const am=MODE==='amigo',n=u&&u.n||'';
+  $('w').innerHTML=dialSVG(u);$('dt').textContent=new Date().getDate();
+  ST=steps(u);$('under').innerHTML=ST.map(s=>`<div class="t">${s[2]}${s[3]?`<p>${s[3]}</p>`:''}</div>`).join('');
+  $('vH').innerHTML=am?'Llegamos a toda España':`De L'Hospitalet<br>a <span class="gold">${u&&u.ciu||'tu casa'}</span>`;
+  $('kmrow').hidden=am||!(u&&u.km);
+  $('mapw').innerHTML=mapSVG(u);
+  $('gH').innerHTML=am?(n||'Tu amigo')+' te regala<br>20 €':'20 € para ti.<br>20 € para regalar.';
+  $('gL').textContent=am?'Para tu primer reloj en GOLDEN OCLOCK. Pagas al recibirlo, en tu casa.':'Pásale tu vale a un amigo o a alguien de tu familia. Cuando estrene su reloj, los dos tenéis 20 € de descuento.';
+  $('vale').innerHTML=valeHTML(u);$('cta').innerHTML=ctaHTML(u);$('tl').innerHTML=fechasHTML();observe();
+}
+let played=false;
+let io;function observe(){io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='mapw'&&!played){played=true;setTimeout(()=>playRoute($('mapw').querySelector('svg'),MODE==='amigo'?null:U,2800,k=>{$('kmn').textContent=fmt((U&&U.km||0)*k)}),400)}io.unobserve(e.target)}}),{threshold:.3});document.querySelectorAll('.rv').forEach(x=>io.observe(x))}
+if(CFG.demo){const d=$('demo');d.hidden=false;const a=MODE==='amigo';d.innerHTML=`<a href="?" class="${a?'':'on'}">Lo ve tu cliente</a><a href="?a=tsvc4x" class="${a?'on':''}">Lo ve su amigo</a>`}
+track('escanea');
+loadUser().then(u=>{U=u;render(u);requestAnimationFrame(loop)});
+</script></body></html>

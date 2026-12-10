@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feliz Navidad · GOLDEN OCLOCK</title><meta name="theme-color" content="#0a0907">
+<style>
+@font-face{font-family:Cin;src:url(../../fonts/Cinzel.ttf)}@font-face{font-family:Lora;src:url(../../fonts/Lora.ttf)}
+:root{--bk:#0a0907;--cr:#f6eedb}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bk);color:var(--cr);font-family:Lora,Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 38%,#16120a 0%,#0a0907 62%);cursor:pointer;transition:opacity 1s ease .5s,visibility 1s .5s}
+#intro.go{opacity:0;visibility:hidden}
+#pc{position:absolute;inset:0;width:100%;height:100%}
+#intro .txt{position:absolute;left:0;right:0;top:62%;text-align:center;padding:0 24px;opacity:0;animation:in 1.2s 1.9s ease forwards}
+#intro .para{font-style:italic;color:#a99a7a;font-size:17px}
+#intro .nm{font-size:clamp(44px,13vw,64px);line-height:1.05;margin-top:4px}
+#intro .tap{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font:500 12px system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#bfa977;opacity:0;animation:in 1s 2.8s forwards,bl 2.4s 3.8s ease-in-out infinite}
+#intro.go .txt,#intro.go .tap{opacity:0!important;transition:opacity .4s;animation:none}
+@keyframes in{to{opacity:1}}@keyframes bl{50%{opacity:.35}}
+#giro{height:300vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+.glow{position:absolute;left:50%;top:40%;width:120vw;height:120vw;max-width:900px;max-height:900px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(212,165,58,.2),transparent 60%)}
+.cap{position:absolute;left:0;right:0;bottom:10vh;text-align:center;padding:0 26px;opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.cap.on{opacity:1;transform:none}
+.cap h1{font-weight:500;font-size:clamp(40px,11vw,70px);line-height:1.02}
+.cap p{font-size:17px;line-height:1.45;color:#e9dcc0;max-width:420px;margin:10px auto 0}
+.big{font-size:clamp(64px,20vw,118px);line-height:.95;display:block}
+.snow{position:absolute;inset:0;pointer-events:none}.snow i{position:absolute;top:-8px;border-radius:50%;background:#f3e3b0;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+section{padding:70px 22px;max-width:560px;margin:0 auto;text-align:center}
+.h2{font-weight:500;font-size:clamp(32px,8.5vw,48px);line-height:1.05;margin:12px 0 10px}
+.lead{color:#cfc2a6;font-size:17px;line-height:1.55}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+.mapwrap{margin:22px -10px 0;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats div{padding:14px 4px;border-radius:14px;background:#12100b;border:1px solid #2a2417}
+.stats b{display:block;font-size:30px;font-weight:500;color:#f7dd9a;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{font:11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8f8268}
+.route{margin-top:18px;font-size:16px;color:#cdbf9f;line-height:1.5;min-height:48px;opacity:0;transition:opacity .8s}.route.on{opacity:1}
+.live{margin-top:20px}
+.live .hh{font-size:clamp(64px,19vw,112px);line-height:1;font-variant-numeric:tabular-nums}
+.live .u{font:600 12px system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#bfa977;margin-top:6px}
+.live .ms{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.live .ms div{width:84px;padding:12px 0;border-radius:12px;background:#12100b;border:1px solid #2a2417}
+.live .ms b{display:block;font-size:30px;color:#f7dd9a;font-weight:500;font-variant-numeric:tabular-nums}
+.live .ms span{font:11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8f8268}
+footer{padding:44px 22px calc(36px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid #1f1a10;color:#8f8268;font-size:14px}
+footer .ph{font-size:34px;color:#f7dd9a;display:block;margin:10px 0 4px;text-decoration:none}
+footer .tr{font:13px system-ui,sans-serif;color:#a99a7a;margin-top:14px;letter-spacing:.04em}
+#demo{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:4px;background:rgba(20,17,10,.85);backdrop-filter:blur(8px);border:1px solid #3a3220;border-radius:30px;padding:4px;font:600 12px system-ui,sans-serif}
+#demo[hidden]{display:none}#demo a{border-radius:20px;padding:7px 12px;color:#bfa977;text-decoration:none}#demo a.on{background:#d4a53a;color:#1a1205}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="demo" hidden></div>
+<div id="intro"><canvas id="pc"></canvas>
+  <div class="txt"><div class="para" id="para">Felicitación de Navidad para</div><div class="nm gold" id="nm"></div></div>
+  <div class="tap">Toca para abrir</div></div>
+
+<div id="giro"><div class="stick"><div class="glow"></div><div class="snow" id="snow"></div><canvas id="c"></canvas>
+  <div class="cap" data-a="0" data-b=".3"><div class="caps">Feliz Navidad</div><h1 class="gold" id="c1"></h1></div>
+  <div class="cap" data-a=".34" data-b=".64"><span class="big gold" id="c2n"></span><p id="c2t"></p></div>
+  <div class="cap" data-a=".68" data-b="1.01"><h1 class="gold" style="font-size:clamp(32px,9vw,54px)" id="c3"></h1><p id="c3t"></p></div>
+</div></div>
+
+<section id="viaje">
+  <div class="caps rv">El viaje</div>
+  <h2 class="h2 rv" id="vH">De nuestras manos<br>a tu casa</h2>
+  <div class="mapwrap rv" id="mapw"></div>
+  <p class="route" id="route"></p>
+  <div class="stats rv" id="stats"></div>
+</section>
+
+<section id="tiempo" style="padding-top:20px">
+  <div class="caps rv">Tu tiempo con nosotros</div>
+  <div class="live rv"><div class="hh gold" id="lh">0</div><div class="u">horas</div>
+    <div class="ms"><div><b id="lm">00</b><span>min</span></div><div><b id="ls">00</b><span>seg</span></div></div></div>
+  <p class="lead rv" style="margin-top:20px" id="lt"></p>
+</section>
+
+<section id="regalo" style="padding-top:30px">
+  <div class="caps rv">Tu regalo de Navidad</div>
+  <h2 class="h2 gold rv" id="gH"></h2>
+  <p class="lead rv" id="gL"></p>
+  <div class="rv" id="vale"></div>
+  <div class="cta rv" id="cta"></div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="caps rv">Para que llegue a tiempo</div>
+  <div class="tl rv" id="tl"></div>
+</section>
+
+<footer><div class="caps">GOLDEN OCLOCK</div><a class="ph" href="tel:+34632504906">632 504 906</a>Llamadas y WhatsApp
+  <div class="tr">Pagas al recibirlo · Envío a toda España</div></footer>
+
+<script src="../../map.js"></script>
+<script src="../../common.js"></script>
+<script>
+let U=null;
+const N=122,cv=$('c'),cx=cv.getContext('2d'),imgs=[];let cur=0,auto=0;
+for(let i=1;i<=N;i++){const im=new Image();im.onload=()=>{if(i===1)size()};im.src=`../../frames2/f_${String(i).padStart(3,'0')}.webp`;imgs.push(im)}
+function size(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r}
+function draw(f){const im=imgs[((Math.round(f)%N)+N)%N];if(!im||!im.complete||!im.naturalWidth)return;const W=cv.width,H=cv.height;const s=Math.min(W*.8/im.width,H*.5/im.height);const w=im.width*s,h=im.height*s;cx.clearRect(0,0,W,H);cx.drawImage(im,(W-w)/2,H*.38-h/2,w,h);
+  cx.globalCompositeOperation='source-atop';const t=(performance.now()/2600)%1;const g=cx.createLinearGradient(W*(t*1.6-.3),0,W*(t*1.6-.1),H);g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(.5,'rgba(255,240,200,.45)');g.addColorStop(1,'rgba(255,240,200,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over'}
+addEventListener('resize',size);
+const caps=[...document.querySelectorAll('.cap')];
+function prog(){const el=$('giro');const r=el.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(el.offsetHeight-innerHeight)))}
+function loop(){const p=prog();cur+=(p*N*1.4+auto-cur)*.18;draw(cur);caps.forEach(c=>c.classList.toggle('on',p>=+c.dataset.a&&p<+c.dataset.b));requestAnimationFrame(loop)}
+$('snow').innerHTML=Array.from({length:30},()=>{const s=1+Math.random()*3;return`<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.25+Math.random()*.5};--dx:${(Math.random()-.5)*60}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*14}s"></i>`}).join('');
+
+/* apertura */
+const PL=particleLogo($('pc'),'../../frames2/f_001.webp',{y:.36});
+document.body.style.overflow='hidden';
+$('intro').addEventListener('click',()=>{if($('intro').classList.contains('go'))return;PL.burst();$('intro').classList.add('go');document.body.style.overflow='';track('abre');
+  const t0=performance.now();(function sp(t){const k=Math.min(1,(t-t0)/2200);auto=N*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(sp)})(t0)});
+
+function render(u){
+  const am=MODE==='amigo',n=u&&u.n||'';
+  if(!am){
+    $('para').textContent='Felicitación de Navidad para';$('nm').textContent=n||'ti';
+    $('c1').textContent=n||'para ti';
+    $('c2n').textContent=u?u.w:'';$('c2t').textContent=u&&u.w==1?'reloj que ya marca tus horas.':'relojes que ya marcan tus horas.';
+    $('c3').innerHTML='Gracias por<br>confiar en nosotros';$('c3t').textContent='Esta Navidad te lo queremos devolver.';
+    $('vH').innerHTML='De nuestras manos<br>a tu casa';
+    $('stats').innerHTML=`<div><b id="skm">0</b><span>km</span></div><div><b>${u?u.w:0}</b><span>${u&&u.w==1?'reloj':'relojes'}</span></div><div><b>${u?u.c:0}</b><span>${u&&u.c==1?'envío':'envíos'}</span></div>`;
+    $('gH').innerHTML='20 € para ti.<br>20 € para regalar.';
+    $('gL').textContent='Pásale tu vale a un amigo o a alguien de tu familia. Cuando estrene su reloj, los dos tenéis 20 € de descuento.';
+    $('tiempo').hidden=!(u&&u.first);
+  }else{
+    $('para').textContent=(n||'Un amigo')+' te ha enviado';$('nm').textContent='un regalo';
+    $('c1').textContent=(n||'Tu amigo')+' te regala 20 €';$('c1').style.fontSize='clamp(32px,9vw,54px)';
+    $('c2n').textContent='20 €';$('c2t').textContent='para tu primer reloj, de su parte.';
+    $('c3').innerHTML='Y '+(n||'tu amigo')+' gana<br>otros 20 €';$('c3t').textContent='cuando estrenes el tuyo.';
+    $('vH').innerHTML='Llegamos a<br>toda España';
+    $('stats').innerHTML=`<div><b>${MAP.dest.length}</b><span>provincias</span></div><div><b>0 €</b><span>por adelantado</span></div><div><b>20 €</b><span>de regalo</span></div>`;
+    $('gH').innerHTML=(n||'Tu amigo')+' te regala<br>20 €';$('gL').textContent='Para tu primer reloj en GOLDEN OCLOCK. Pagas al recibirlo, en tu casa.';
+    $('tiempo').hidden=true;
+  }
+  $('mapw').innerHTML=mapSVG(u);$('vale').innerHTML=valeHTML(u);$('cta').innerHTML=ctaHTML(u);$('tl').innerHTML=fechasHTML();
+  observe();
+}
+/* mapa: arranca al verse */
+let played=false;
+function playMap(){if(played)return;played=true;const u=MODE==='amigo'?null:U;const svg=$('mapw').querySelector('svg');
+  const km=u&&u.km||0;playRoute(svg,u,2800,e=>{const s=$('skm');if(s)s.textContent=fmt(Math.round(km*e))}).then(()=>{
+    $('route').innerHTML=u?(u.isla?`Desde L'Hospitalet hasta <b class="gold">${u.ciu}</b>, cruzando el mar. Y siempre pagando al abrir la puerta.`:`Desde L'Hospitalet hasta <b class="gold">${u.ciu}</b>. Preparado a mano y pagado al abrir la puerta.`):'Desde L\'Hospitalet a cualquier rincón. Pagas al recibirlo, en tu puerta.';$('route').classList.add('on')})}
+/* horas vivas */
+function tick(){if(!U||!U.first)return;let d=Date.now()-new Date(U.first+'T12:00:00+01:00');const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
+  $('lh').textContent=fmt(H);$('lm').textContent=String(M).padStart(2,'0');$('ls').textContent=String(S).padStart(2,'0');
+  $('lt').textContent=`Desde que tu primer reloj empezó a marcar tus horas, hace ${fmt(daysSince(U.first))} días. Que vengan muchas más.`}
+setInterval(tick,1000);
+let io;function observe(){io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='mapw')setTimeout(playMap,500);io.unobserve(e.target)}}),{threshold:.3});document.querySelectorAll('.rv').forEach(x=>io.observe(x))}
+
+if(CFG.demo){const d=$('demo');d.hidden=false;const a=MODE==='amigo';d.innerHTML=`<a href="?" class="${a?'':'on'}">Lo ve tu cliente</a><a href="?a=tsvc4x" class="${a?'on':''}">Lo ve su amigo</a>`}
+track('escanea');
+loadUser().then(u=>{U=u;render(u);tick();size();requestAnimationFrame(loop)});
+</script></body></html>
