@@ -127,7 +127,7 @@ function render(u){
   const am=MODE==='amigo',n=u&&u.n||'';
   $('w').innerHTML=dialSVG(u);$('dt').textContent=new Date().getDate();
   ST=steps(u);$('under').innerHTML=ST.map(s=>`<div class="t">${s[2]}${s[3]?`<p>${s[3]}</p>`:''}</div>`).join('');
-  $('vH').innerHTML=am?'Llegamos a toda España':`De L'Hospitalet<br>a <span class="gold">${u&&u.ciu||'tu casa'}</span>`;
+  $('vH').innerHTML=am?'Llegamos a toda España':`De Barcelona<br>a <span class="gold">${u&&u.ciu||'tu casa'}</span>`;
   $('kmrow').hidden=am||!(u&&u.km);
   $('mapw').innerHTML=mapSVG(u);
   $('gH').innerHTML=am?(n||'Tu amigo')+' te regala<br>20 €':'20 € para ti.<br>20 € para regalar.';

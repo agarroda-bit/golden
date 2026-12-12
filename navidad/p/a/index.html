@@ -143,7 +143,7 @@ function render(u){
 let played=false;
 function playMap(){if(played)return;played=true;const u=MODE==='amigo'?null:U;const svg=$('mapw').querySelector('svg');
   const km=u&&u.km||0;playRoute(svg,u,2800,e=>{const s=$('skm');if(s)s.textContent=fmt(Math.round(km*e))}).then(()=>{
-    $('route').innerHTML=u?(u.isla?`Desde L'Hospitalet hasta <b class="gold">${u.ciu}</b>, cruzando el mar. Y siempre pagando al abrir la puerta.`:`Desde L'Hospitalet hasta <b class="gold">${u.ciu}</b>. Preparado a mano y pagado al abrir la puerta.`):'Desde L\'Hospitalet a cualquier rincón. Pagas al recibirlo, en tu puerta.';$('route').classList.add('on')})}
+    $('route').innerHTML=u?(u.isla?`Desde Barcelona hasta <b class="gold">${u.ciu}</b>, cruzando el mar. Y siempre pagando al abrir la puerta.`:`Desde Barcelona hasta <b class="gold">${u.ciu}</b>. Preparado a mano y pagado al abrir la puerta.`):'Desde Barcelona a cualquier rincón. Pagas al recibirlo, en tu puerta.';$('route').classList.add('on')})}
 /* horas vivas */
 function tick(){if(!U||!U.first)return;let d=Date.now()-new Date(U.first+'T12:00:00+01:00');const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
   $('lh').textContent=fmt(H);$('lm').textContent=String(M).padStart(2,'0');$('ls').textContent=String(S).padStart(2,'0');

@@ -138,7 +138,7 @@ function mapSVG(u){
    <circle class="pin" cx="${O[0]}" cy="${O[1]}" r="8"/>
    <g id="dst" class="dst"><circle class="ring" r="10"/><circle class="halo" r="46" fill="url(#pg)"/><circle class="pin" r="9"/></g>
    <g id="pkg" class="pkg" filter="url(#gl)"><rect x="-14" y="-12" width="28" height="24" rx="3"/><path d="M-14 -3h28M0 -12v24" /></g>
-   <text id="lblO" class="lbl" text-anchor="end" x="${O[0]+10}" y="${O[1]-26}">L'Hospitalet</text>
+   <text id="lblO" class="lbl" text-anchor="end" x="${O[0]+10}" y="${O[1]-26}">Barcelona</text>
    <text id="lblD" class="lbl big" x="0" y="0"></text>
   </svg>`;
 }
