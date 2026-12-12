@@ -7,7 +7,7 @@ const CFG={
     {d:'2026-12-30',t:'Para Reyes',s:'Último día para que llegue antes del 6 de enero.'},
     {d:'2027-01-06',t:'Fin de tu regalo',s:'Hasta este día valen tus 20 € y los de tu amigo.'}
   ],
-  data:'../../d3/',            /* datos cifrados por código */
+  data:new URL('d3/',document.currentScript.src).href,   /* datos cifrados, junto a common.js */
   demo:false,
   track:null
 };
