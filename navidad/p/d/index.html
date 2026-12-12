@@ -45,6 +45,26 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cta-fix svg{width:22px;height:22px}
 @keyframes breathe{50%{box-shadow:0 10px 50px rgba(212,165,58,.6);transform:scale(1.02)}}
 .cta-fix.hide{display:none}
+.cta-fix.nx{background:rgba(20,17,10,.7);color:#f7dd9a;border:1px solid rgba(212,165,58,.55);box-shadow:none;animation:none;backdrop-filter:blur(6px)}
+.cta-fix.nx svg{width:20px;height:20px}
+.big2{font-size:clamp(64px,20vw,104px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 50px rgba(212,165,58,.35)}
+.cal{width:170px;margin:18px auto 0;border-radius:14px;overflow:hidden;background:#f3ead3;color:#1a1205;box-shadow:0 20px 50px rgba(0,0,0,.5);transform-origin:top;animation:none}
+.sl.on .cal{animation:flip 1.1s .4s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes flip{from{transform:perspective(600px) rotateX(-95deg);opacity:0}}
+.cal .m{background:#B8860B;color:#fff;font:700 14px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:9px 0}
+.cal .d{font:600 84px/1 Lora,Georgia,serif;padding:12px 0 4px}.cal .y{font:600 13px system-ui,sans-serif;letter-spacing:.2em;color:#8a6508;padding-bottom:12px}
+.steam{width:120px;height:120px;margin:10px auto 0;display:block}
+.steam path{fill:none;stroke:#f7dd9a;stroke-width:3;stroke-linecap:round;opacity:.0;animation:st 2.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes st{0%{opacity:0;transform:translateY(14px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-18px)}}
+.env{width:230px;margin:18px auto 0;position:relative;aspect-ratio:220/110;background:#111;border:1px solid rgba(212,165,58,.6);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.env:before{content:"";position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(160deg,#1c1810,#0d0b08);clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid #d4a53a}
+.env b{position:absolute;right:12px;bottom:10px;font:600 13px system-ui,sans-serif;letter-spacing:.14em;color:#f7dd9a}
+.env img{position:absolute;left:50%;top:44%;width:34px;transform:translate(-50%,-50%)}
+.sl.on .env{animation:up 1s .3s both}
+.fin .sub{font:14px/1.4 system-ui,sans-serif;color:#a99a7a;margin-top:6px}
+.fin .bt.w{min-height:54px}
+
 .hint{position:absolute;bottom:calc(88px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#7d7158;z-index:20}
 .nav{position:absolute;top:70px;bottom:90px;width:33%;z-index:15}.nav.l{left:0}.nav.r{right:0;width:67%}
 /* final */
@@ -70,7 +90,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div id="slides"></div>
   <div class="flash" id="flash"></div>
   <div class="nav l" id="navL"></div><div class="nav r" id="navR"></div>
-  <div class="hint" id="hint">Toca para seguir</div>
+  
   <button class="cta-fix" id="ctaFix"></button>
 </div>
 <div id="demo" hidden></div>
@@ -83,8 +103,18 @@ function watchSVG(i,n){const c=['#f7dd9a','#d4a53a','#fff1c4','#c9962e'][i%4];
   const tx=Math.sin(ang)*R,ty=-Math.cos(ang)*R*.35+20,fx=(i%2?1:-1)*260,fy=-200;
   return `<svg viewBox="0 0 70 70" style="--i:${i};--tx:${tx}px;--ty:${ty}px;--fx:${fx}px;--fy:${fy}px;--s:${1-Math.abs(ang)*.18}"><rect x="25" y="1" width="20" height="13" rx="3" fill="#3a3220"/><rect x="25" y="56" width="20" height="13" rx="3" fill="#3a3220"/><circle cx="35" cy="35" r="23" fill="#14110a" stroke="${c}" stroke-width="3.5"/><circle cx="35" cy="35" r="17" fill="none" stroke="${c}" stroke-opacity=".35" stroke-dasharray="1 4.4"/><rect x="58" y="32" width="5" height="6" rx="1" fill="${c}"/><line class="hand" x1="35" y1="35" x2="35" y2="20" stroke="${c}" stroke-width="2" stroke-linecap="round" style="animation-duration:${3+i%4}s"/><line x1="35" y1="35" x2="44" y2="35" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="35" cy="35" r="2.2" fill="${c}"/></svg>`}
 const giftI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S10.5 3 8 3.6 7.5 8 12 8zm0 0s1.5-5 4-4.4S16.5 8 12 8z"/></svg>';
+function finCTA(u){const n=u&&u.n||'';
+  if(MODE==='cliente'){const txt=`Te regalo 20 € para un reloj en GOLDEN OCLOCK 🎁 Ábrelo aquí: ${BASE}?a=${CODE}`;
+    return `<a class="bt p" data-ev="compartir" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${IC.gift}Regalar mi vale por WhatsApp</a><div class="sub">Se abre WhatsApp con tu vale listo para enviar a quien quieras.</div>
+    <a class="bt w" style="margin-top:8px" data-ev="whatsapp" href="https://wa.me/${CFG.wa}?text=${encodeURIComponent('Hola GOLDEN OCLOCK, vengo de mi felicitación de Navidad 🎄 Quiero usar mi regalo de 20 €')}" target="_blank" rel="noopener">${IC.wa}Usar mis 20 € ahora</a>
+    <a class="bt o" data-ev="catalogo" href="${CFG.catalogo}" target="_blank" rel="noopener">Ver los relojes de esta Navidad</a>`}
+  const msg=`Hola GOLDEN OCLOCK, vengo de parte de ${u&&u.full||n} 🎁 Quiero mi regalo de 20 €`;
+  return `<a class="bt p" data-ev="whatsapp_amigo" href="https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${IC.gift}Quiero mi regalo de 20 €</a><div class="sub">Se abre WhatsApp con el mensaje ya escrito. Solo dale a enviar.</div>
+    <a class="bt o" data-ev="catalogo_amigo" href="${CFG.catalogo}" target="_blank" rel="noopener">Ver los relojes de esta Navidad</a>`}
 function build(u){
   const am=MODE==='amigo',n=u&&u.n||'';const days=daysSince(u&&u.first);const w=u?u.w:0;
+  let ann=null;if(u&&u.first){const f=new Date(u.first+'T12:00:00'),now=new Date();let ny=now.getFullYear();if(new Date(ny,f.getMonth(),f.getDate(),23,59)<now)ny++;const y=ny-f.getFullYear();
+    const dd=Math.ceil((new Date(ny,f.getMonth(),f.getDate())-now)/864e5);if(y>=1)ann={d:f.getDate(),m:f.toLocaleDateString('es-ES',{month:'long'}),y,yr:ny,dd}}
   const nx=CFG.fechas.find(f=>new Date(f.d+'T23:59:59+01:00')>new Date());
   const dl=`Válido hasta el <b>6 de enero</b>${nx&&nx.t!=='Fin de tu regalo'?` · ${nx.t}, pide antes del <b>${new Date(nx.d).getDate()} de ${new Date(nx.d).toLocaleDateString('es-ES',{month:'long'})}</b>`:''}`;
   if(!am){
@@ -92,21 +122,24 @@ function build(u){
      [5200,`<canvas class="fx" id="pc"></canvas><div style="margin-top:34vh"><div class="k a1">Feliz Navidad</div><h1 class="gold a2">${n||'para ti'}</h1><p class="a3">Gracias por este año. Te hemos guardado algo.</p></div>`],
      [7500,`<div class="k a1">Tu reloj viajó</div><div class="mapbox a2" id="mapb">${mapSVG(u)}</div><div class="late" id="kmw"><div class="kmb gold" id="kmn">0</div><div class="kml">km · de Barcelona a ${u&&u.ciu||'tu casa'}</div></div>`],
      [6500,`<canvas class="fx" id="bx"></canvas><div class="k a1">Tu colección</div><div class="num gold a2" data-count="${w}" id="wn">0</div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:4px">${w==1?'reloj':'relojes'} en ${fmt(days)} días</h1><div class="watches">${Array.from({length:Math.min(w,9)},(_,i)=>watchSVG(i,w)).join('')}</div><p class="a4">Gracias por confiar en nosotros, una y otra vez.</p>`],
-     [0,`<div class="wrap"><div class="k a1">Tu regalo de Navidad</div><h1 class="gold a2">20 € para ti<br>+ 20 € para un amigo</h1><div class="a2">${valeHTML(u)}</div><div class="cta a3">${ctaHTML(u)}</div><div class="dl a4">${dl}</div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
+     [6000,`<div class="k a1">Un truco de relojero</div><svg class="steam a2" viewBox="0 0 120 120"><path d="M40 90c-8-10 8-18 0-30s8-18 0-28"/><path d="M60 90c-8-10 8-18 0-30s8-18 0-28"/><path d="M80 90c-8-10 8-18 0-30s8-18 0-28"/></svg><h1 class="a3" style="font-size:clamp(30px,8.5vw,42px)">Ducha caliente,<br><span class="gold">sin reloj</span></h1><p class="a4">Aunque aguante el agua, el vapor es lo que más daña las juntas. Quítatelo para la ducha, la sauna o el jacuzzi y te durará muchos años más.</p>`],
+     ...(ann?[[5500,`<div class="k a1">Apunta esta fecha</div><div class="cal"><div class="m">${ann.m}</div><div class="d">${ann.d}</div><div class="y">${ann.yr}</div></div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:20px">Tu primer reloj<br>cumple <span class="gold">${ann.y} ${ann.y==1?'año':'años'}</span></h1><p class="a4">${ann.dd<=0?'¡Es hoy! ':ann.dd<=40?'Quedan '+ann.dd+' días. ':''}Gracias por haberlo llevado contigo todo este tiempo.</p>`]]:[]),
+     [5500,`<div class="k a1">Edición limitada</div><div class="env"><img src="../../frames2/f_001.webp" alt=""><b>Nº ${u&&u.num||''}</b></div><h1 class="a3" style="font-size:clamp(30px,8.5vw,42px);margin-top:22px">Solo hemos escrito<br><span class="gold">492 cartas</span></h1><p class="a4">Una para cada cliente que queremos tener cerca. Esta es la tuya, y dentro hay un regalo.</p>`],
+     [0,`<div class="wrap"><div class="k a1">Tu regalo de Navidad</div><h1 class="gold a2">Regala 20 €.<br>Gana 20 €.</h1><p class="a2" style="margin:8px auto 0;font-size:16px">Pásale tu vale a un amigo. Cuando estrene su reloj, los dos tenéis 20 € de descuento.</p><div class="a2">${valeHTML(u)}</div><div class="cta a3">${finCTA(u)}</div><div class="dl a4">${dl}</div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
     ];
     if(!w)S.splice(2,1);
   }else{
     S=[
      [5200,`<canvas class="fx" id="pc"></canvas><div style="margin-top:34vh"><div class="k a1">Navidad 2026</div><h1 class="gold a2" style="font-size:clamp(34px,10vw,52px)">${n||'Un amigo'} se ha acordado de ti</h1><p class="a3">y te ha guardado un regalo.</p></div>`],
      [7000,`<div class="k a1">Desde Barcelona</div><h1 class="a2" style="font-size:clamp(28px,8vw,40px)">a toda España.<br><span class="gold">Pagas al recibirlo.</span></h1><div class="mapbox a3" id="mapb">${mapSVG(null)}</div>`],
-     [0,`<div class="wrap"><div class="k a1">Tu regalo</div><h1 class="gold a2">${n||'Tu amigo'} te regala<br>20 €</h1><div class="a2">${valeHTML(u)}</div><div class="cta a3">${ctaHTML(u)}</div><div class="dl a4">${dl}</div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
+     [0,`<div class="wrap"><div class="k a1">Tu regalo</div><h1 class="gold a2">${n||'Tu amigo'} te regala<br>20 €</h1><div class="a2">${valeHTML(u)}</div><div class="cta a3">${finCTA(u)}</div><div class="dl a4">${dl}</div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
     ];
   }
   /* en el final: botón principal grande, el resto discreto */
   $('slides').innerHTML=S.map((s,i)=>`<div class="sl${s[0]?'':' fin'}">${s[1]}</div>`).join('');
   document.querySelectorAll('.fin .bt.o').forEach(b=>b.querySelector('svg')&&b.querySelector('svg').remove());
   $('bars').innerHTML=S.map(()=>'<i><b></b></i>').join('');
-  $('ctaFix').innerHTML=giftI+(am?'Ver mi regalo de 20 €':'Abrir mi regalo de 20 €');
+  
   const pc=$('pc');if(pc)particleLogo(pc,'../../frames2/f_001.webp',{y:.25,size:Math.min(innerWidth,520)*.62});
   go(0);requestAnimationFrame(tickBars);
 }
@@ -122,12 +155,12 @@ function go(i){if(i<0||i>=S.length||i===cur)return;cur=i;t0=performance.now();co
   if(el.querySelector('#mapb')){const svg=el.querySelector('svg.map');const u=MODE==='amigo'?null:U;
     setTimeout(()=>playRoute(svg,u,2800,e=>{const k=$('kmn');if(k)k.textContent=fmt((U&&U.km||0)*e)}).then(()=>{const k=$('kmw');if(k)k.classList.add('on')}),900);
     if(u){setTimeout(()=>{const k=$('kmw');if(k)k.classList.add('on')},1000)}}
-  $('ctaFix').classList.toggle('hide',fin);$('hint').style.display=$('navR').style.display=$('navL').style.display=fin?'none':'';$('skip').style.visibility=fin?'hidden':'';
+  $('ctaFix').classList.toggle('hide',fin);const pre=i===S.length-2;$('ctaFix').classList.toggle('nx',!pre);$('ctaFix').innerHTML=pre?giftI+(MODE==='amigo'?'Ver mi regalo de 20 €':'Abrir mi regalo'):'Siguiente <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';$('navR').style.display=$('navL').style.display=fin?'none':'';$('skip').style.visibility=fin?'hidden':'';
   track('slide'+i)}
 function tickBars(){if(cur>=0&&S[cur][0]){if(!paused){const k=(performance.now()-t0)/S[cur][0];$('bars').children[cur].firstChild.style.width=Math.min(100,k*100)+'%';if(k>=1)go(cur+1)}else t0+=16}requestAnimationFrame(tickBars)}
 const last=()=>go(S.length-1);
 $('navR').addEventListener('click',()=>go(cur+1));$('navL').addEventListener('click',()=>go(cur-1));
-$('ctaFix').addEventListener('click',()=>{track('cta_fijo');last()});$('skip').addEventListener('click',()=>{track('saltar');last()});
+$('ctaFix').addEventListener('click',()=>{track('cta_fijo');go(cur+1)});$('skip').addEventListener('click',()=>{track('saltar');last()});
 $('navR').addEventListener('pointerdown',()=>paused=true);$('navL').addEventListener('pointerdown',()=>paused=true);
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>paused=false));
 if(CFG.demo){const d=$('demo');d.hidden=false;const a=MODE==='amigo';d.innerHTML=`<a href="?" class="${a?'':'on'}">Lo ve tu cliente</a><a href="?a=tsvc4x" class="${a?'on':''}">Lo ve su amigo</a>`}
