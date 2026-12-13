@@ -62,6 +62,12 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .env b{position:absolute;right:12px;bottom:10px;font:600 13px system-ui,sans-serif;letter-spacing:.14em;color:#f7dd9a}
 .env img{position:absolute;left:50%;top:44%;width:34px;transform:translate(-50%,-50%)}
 .sl.on .env{animation:up 1s .3s both}
+.poll{margin-top:22px;padding:14px;border:1px solid #2a2417;border-radius:14px;background:rgba(255,255,255,.02)}
+.pq{font:14px/1.4 system-ui,sans-serif;color:#d9ccaf}
+.po{display:flex;gap:8px;margin-top:10px}.po button{flex:1;min-height:44px;border-radius:12px;border:1px solid #5a4a26;background:#100e0a;color:#f7dd9a;font:600 14px system-ui,sans-serif;cursor:pointer}
+.po button.on{background:#d4a53a;color:#1a1205;border-color:#d4a53a}
+.snd{width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,165,58,.4);background:rgba(212,165,58,.1);color:#f7dd9a;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;padding:0}
+.snd svg{width:15px;height:15px}
 .fin .sub{font:14px/1.4 system-ui,sans-serif;color:#a99a7a;margin-top:6px}
 .fin .bt.w{min-height:54px}
 
@@ -86,7 +92,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <div id="app">
   <div class="light"></div>
   <div class="bars" id="bars"></div>
-  <div class="top"><img src="frames2/f_001.webp" alt="">GOLDEN OCLOCK<span class="skip" id="skip">Ver mi regalo ›</span></div>
+  <div class="top"><img src="frames2/f_001.webp" alt="">GOLDEN OCLOCK<span class="skip" id="skip">Ver mi regalo ›</span><button class="snd" id="snd" aria-label="Música"></button></div>
   <div id="slides"></div>
   <div class="flash" id="flash"></div>
   <div class="nav l" id="navL"></div><div class="nav r" id="navR"></div>
@@ -98,6 +104,19 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <script src="common.js"></script>
 <script>
 let U=null,S=[],cur=-1,t0=0,paused=false;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* música: caja de música con «Noche de paz» (dominio público), suave y con botón para silenciar */
+const MUS={ctx:null,on:false,timer:null,started:false};
+const SN=[['G4',1.5],['A4',.5],['G4',1],['E4',3],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['B4',3],['C5',2],['C5',1],['G4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',3],['E5',3],['C5',1],['G4',1],['E4',1],['G4',1.5],['F4',.5],['D4',1],['C4',6]];
+const FR=n=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+12*(+n[1]+1);return 440*Math.pow(2,(m-69)/12)};
+function bell(c,out,f,t,d){[1,2,3.01].forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;const a=[.5,.18,.07][i];
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(1.2,d*1.4));o.connect(g);g.connect(out);o.start(t);o.stop(t+Math.max(1.3,d*1.5))})}
+function playLoop(){const c=MUS.ctx,B=.46;let t=c.currentTime+.1;const out=c.createGain();out.gain.value=.07;
+  const dl=c.createDelay();dl.delayTime.value=.23;const fb=c.createGain();fb.gain.value=.28;out.connect(c.destination);out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(c.destination);
+  MUS.out=out;let tot=0;SN.forEach(([n,b])=>{bell(c,out,FR(n),t,b*B);t+=b*B;tot+=b*B});MUS.timer=setTimeout(()=>{if(MUS.on)playLoop()},(tot+1.6)*1000)}
+function musOn(){try{if(!MUS.ctx)MUS.ctx=new (window.AudioContext||window.webkitAudioContext)();MUS.ctx.resume();MUS.on=true;if(!MUS.started){MUS.started=true;playLoop()}else{MUS.ctx.resume()}}catch(e){}paintSnd()}
+function musOff(){MUS.on=false;if(MUS.ctx)MUS.ctx.suspend();paintSnd()}
+function paintSnd(){$('snd').innerHTML=MUS.on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
 function watchSVG(i,n){const c=['#f7dd9a','#d4a53a','#fff1c4','#c9962e'][i%4];
   const k=Math.min(n,9),ang=(i-(k-1)/2)*(k>1?160/(k-1):0)*Math.PI/180,R=k>5?118:96;
   const tx=Math.sin(ang)*R,ty=-Math.cos(ang)*R*.35+20,fx=(i%2?1:-1)*260,fy=-200;
@@ -116,16 +135,14 @@ function build(u){
   let ann=null;if(u&&u.first){const f=new Date(u.first+'T12:00:00'),now=new Date();let ny=now.getFullYear();if(new Date(ny,f.getMonth(),f.getDate(),23,59)<now)ny++;const y=ny-f.getFullYear();
     const dd=Math.ceil((new Date(ny,f.getMonth(),f.getDate())-now)/864e5);if(y>=1)ann={d:f.getDate(),m:f.toLocaleDateString('es-ES',{month:'long'}),y,yr:ny,dd}}
   const nx=CFG.fechas.find(f=>new Date(f.d+'T23:59:59+01:00')>new Date());
-  const dl=`Válido hasta el <b>6 de enero</b>${nx&&nx.t!=='Fin de tu regalo'?` · ${nx.t}, pide antes del <b>${new Date(nx.d).getDate()} de ${new Date(nx.d).toLocaleDateString('es-ES',{month:'long'})}</b>`:''}`;
+  const dl=`Un vale por persona · no acumulable · válido hasta el <b>6 de enero</b>${nx&&nx.t!=='Fin de tu regalo'?` · ${nx.t}, pide antes del <b>${new Date(nx.d).getDate()} de ${new Date(nx.d).toLocaleDateString('es-ES',{month:'long'})}</b>`:''}`;
   if(!am){
     S=[
      [5200,`<canvas class="fx" id="pc"></canvas><div style="margin-top:34vh"><div class="k a1">Feliz Navidad</div><h1 class="gold a2">${n||'para ti'}</h1><p class="a3">Gracias por este año. Te hemos guardado algo.</p></div>`],
      [7500,`<div class="k a1">Tu reloj viajó</div><div class="mapbox a2" id="mapb">${mapSVG(u)}</div><div class="late" id="kmw"><div class="kmb gold" id="kmn">0</div><div class="kml">km · de Barcelona a ${u&&u.ciu||'tu casa'}</div></div>`],
-     [6500,`<canvas class="fx" id="bx"></canvas><div class="k a1">Tu colección</div><div class="num gold a2" data-count="${w}" id="wn">0</div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:4px">${w==1?'reloj':'relojes'} en ${fmt(days)} días</h1><div class="watches">${Array.from({length:Math.min(w,9)},(_,i)=>watchSVG(i,w)).join('')}</div><p class="a4">Gracias por confiar en nosotros, una y otra vez.</p>`],
-     [6000,`<div class="k a1">Un truco de relojero</div><svg class="steam a2" viewBox="0 0 120 120"><path d="M40 90c-8-10 8-18 0-30s8-18 0-28"/><path d="M60 90c-8-10 8-18 0-30s8-18 0-28"/><path d="M80 90c-8-10 8-18 0-30s8-18 0-28"/></svg><h1 class="a3" style="font-size:clamp(30px,8.5vw,42px)">Ducha caliente,<br><span class="gold">sin reloj</span></h1><p class="a4">Aunque aguante el agua, el vapor es lo que más daña las juntas. Quítatelo para la ducha, la sauna o el jacuzzi y te durará muchos años más.</p>`],
-     ...(ann?[[5500,`<div class="k a1">Apunta esta fecha</div><div class="cal"><div class="m">${ann.m}</div><div class="d">${ann.d}</div><div class="y">${ann.yr}</div></div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:20px">Tu primer reloj<br>cumple <span class="gold">${ann.y} ${ann.y==1?'año':'años'}</span></h1><p class="a4">${ann.dd<=0?'¡Es hoy! ':ann.dd<=40?'Quedan '+ann.dd+' días. ':''}Gracias por haberlo llevado contigo todo este tiempo.</p>`]]:[]),
-     [5500,`<div class="k a1">Edición limitada</div><div class="env"><img src="frames2/f_001.webp" alt=""><b>Nº ${u&&u.num||''}</b></div><h1 class="a3" style="font-size:clamp(30px,8.5vw,42px);margin-top:22px">Solo hemos escrito<br><span class="gold">492 cartas</span></h1><p class="a4">Una para cada cliente que queremos tener cerca. Esta es la tuya, y dentro hay un regalo.</p>`],
-     [0,`<div class="wrap"><div class="k a1">Tu regalo de Navidad</div><h1 class="gold a2">Regala 20 €.<br>Gana 20 €.</h1><p class="a2" style="margin:8px auto 0;font-size:16px">Pásale tu vale a un amigo. Cuando estrene su reloj, los dos tenéis 20 € de descuento.</p><div class="a2">${valeHTML(u)}</div><div class="cta a3">${finCTA(u)}</div><div class="dl a4">${dl}</div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
+     [6500,`<canvas class="fx" id="bx"></canvas><div class="k a1">${w==1?'Tu primer reloj':'Tu colección'}</div>${w==1?`<div class="num gold a2" data-count="${days}" id="wn">0</div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:4px">días con tu primer reloj</h1>`:`<div class="num gold a2" data-count="${w}" id="wn">0</div><h1 class="a3" style="font-size:clamp(28px,8vw,40px);margin-top:4px">relojes en ${fmt(days)} días</h1>`}<div class="watches">${Array.from({length:Math.min(w,9)},(_,i)=>watchSVG(i,w)).join('')}</div><p class="a4">${w==1?'Gracias por confiar en nosotros desde el principio.':'Gracias por confiar en nosotros, una y otra vez.'}</p>`],
+     [5500,`<div class="k a1">Edición limitada</div><div class="env"><img src="frames2/f_001.webp" alt=""><b>PARA ${esc((n||'TI').toUpperCase())}</b></div><h1 class="a3" style="font-size:clamp(30px,8.5vw,42px);margin-top:22px">Una carta para cada<br><span class="gold">cliente especial</span></h1><p class="a4">Esta es la tuya. Y dentro hay un regalo.</p>`],
+     [0,`<div class="wrap"><div class="k a1">Tu regalo de Navidad</div><h1 class="gold a2">Regala 20 €.<br>Gana 20 €.</h1><p class="a2" style="margin:8px auto 0;font-size:16px">Pásale tu vale a un amigo. Cuando estrene su reloj, los dos tenéis 20 € de descuento.</p><div class="a2">${valeHTML(u)}</div><div class="cta a3">${finCTA(u)}</div><div class="dl a4">${dl}</div><div class="poll a4" id="poll"><div class="pq">Una pregunta rápida: ¿qué reloj te gustaría tener?</div><div class="po"><button data-v="elegante">Elegante</button><button data-v="deportivo">Deportivo</button><button data-v="mujer">Para ella</button></div></div><a class="ph a4" href="tel:+34632504906">¿Dudas? <b>632 504 906</b> · pagas al recibirlo</a></div>`]
     ];
     if(!w)S.splice(2,1);
   }else{
@@ -159,6 +176,11 @@ function go(i){if(i<0||i>=S.length||i===cur)return;cur=i;t0=performance.now();co
   track('slide'+i)}
 function tickBars(){if(cur>=0&&S[cur][0]){if(!paused){const k=(performance.now()-t0)/S[cur][0];$('bars').children[cur].firstChild.style.width=Math.min(100,k*100)+'%';if(k>=1)go(cur+1)}else t0+=16}requestAnimationFrame(tickBars)}
 const last=()=>go(S.length-1);
+paintSnd();
+document.getElementById('app').addEventListener('pointerdown',e=>{if(!MUS.started&&!e.target.closest('#snd'))musOn()},{once:false});
+$('snd').addEventListener('click',e=>{e.stopPropagation();MUS.on?musOff():musOn();track(MUS.on?'musica_on':'musica_off')});
+document.addEventListener('click',e=>{const b=e.target.closest('.po button');if(!b)return;document.querySelectorAll('.po button').forEach(x=>x.classList.toggle('on',x===b));track('estilo_'+b.dataset.v);
+  const q=document.querySelector('.pq');if(q)q.textContent='¡Gracias! Lo tendremos en cuenta para traer lo que más os gusta.'});
 $('navR').addEventListener('click',()=>go(cur+1));$('navL').addEventListener('click',()=>go(cur-1));
 $('ctaFix').addEventListener('click',()=>{track('cta_fijo');go(cur+1)});$('skip').addEventListener('click',()=>{track('saltar');last()});
 $('navR').addEventListener('pointerdown',()=>paused=true);$('navL').addEventListener('pointerdown',()=>paused=true);
