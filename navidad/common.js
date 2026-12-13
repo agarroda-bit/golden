@@ -9,7 +9,7 @@ const CFG={
   ],
   data:new URL('d3/',document.currentScript.src).href,   /* datos cifrados, junto a common.js */
   demo:false,
-  track:null
+  track:'https://script.google.com/macros/s/AKfycby0JEiemm1023h6gvZmUHsHSefvBtVuCymO7hiNZ6m4leAczzOg2nqAmtuidyF6vnV2/exec'
 };
 const Q=new URLSearchParams(location.search);
 let CODE=Q.get('c')||Q.get('a')||'',MODE=Q.get('a')?'amigo':'cliente';
