@@ -5,5 +5,5 @@ const D="zrEMYQGNU8MnJbWoA52mRoI-y9K_U99dFdFz0XHYh4LjNUYDAA4w9SIkxAwRdMmG2r69yHG
 const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 (async()=>{try{const k=await crypto.subtle.importKey('raw',u(location.hash.slice(1)),'AES-GCM',false,['decrypt']);
 const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(I)},k,u(D));
-const h=new TextDecoder().decode(p);document.open();document.write(h);document.close();}catch(e){document.getElementById('m').textContent='Enlace incompleto: ábrelo tal cual te lo mandaron.'}})();
+const h=new TextDecoder().decode(p);document.getElementById('m').remove();document.open();document.write(h);document.close();}catch(e){document.getElementById('m').textContent='Enlace incompleto: ábrelo tal cual te lo mandaron.'}})();
 </script></body></html>
